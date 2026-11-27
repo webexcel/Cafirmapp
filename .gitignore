@@ -37,6 +37,7 @@ android/captures/
 *.aab
 *.keystore
 !android/app/debug.keystore
+android/keystore.properties
 
 # iOS
 ios/Pods/
