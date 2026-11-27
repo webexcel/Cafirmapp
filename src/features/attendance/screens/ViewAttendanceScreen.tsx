@@ -95,7 +95,15 @@ const ViewAttendanceScreen: React.FC = () => {
         {item.work_mode === 'remote' && <Text style={styles.remoteTag}>REMOTE</Text>}
       </View>
       <Text style={[styles.cell, { width: 70 }]}>{item.login_time || '-'}</Text>
-      <Text style={[styles.cell, { width: 70 }]}>{item.logout_time || '-'}</Text>
+      <View style={{ width: 70 }}>
+        <Text style={styles.cell}>{item.logout_time || '-'}</Text>
+        {!!item.logout_pincode && (
+          <View style={styles.pinRow}>
+            <Icon name="map-marker-outline" size={11} color={colors.accent} />
+            <Text style={styles.pinText}>{item.logout_pincode}</Text>
+          </View>
+        )}
+      </View>
       <Text style={[styles.cell, { width: 60 }]}>{item.total_time || '0'}</Text>
     </View>
   );

@@ -38,7 +38,15 @@ const ActivityTrackerScreen: React.FC = () => {
           </View>
         )}
       </View>
-      <Text style={[styles.cell, styles.timeCell]}>{item.logout_time || '-'}</Text>
+      <View style={styles.timeCell}>
+        <Text style={[styles.cell, styles.center]}>{item.logout_time || '-'}</Text>
+        {!!item.logout_pincode && (
+          <View style={styles.pinRow}>
+            <Icon name="map-marker-outline" size={11} color={colors.accent} />
+            <Text style={styles.pinText}>{item.logout_pincode}</Text>
+          </View>
+        )}
+      </View>
       <Text style={[styles.cell, styles.minCell]}>{item.total_minutes || '0'}</Text>
     </View>
   );
