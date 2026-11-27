@@ -4,8 +4,8 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 36
         targetSdkVersion = 36
-        ndkVersion = "26.1.10909125"
-        kotlinVersion = "1.9.24"
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.0.21"
     }
     repositories {
         google()
@@ -19,3 +19,21 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Google Play requires 16 KB memory page support (Android 15+). NDK r27 only
+// emits 16 KB-aligned .so files when this flag is passed, so apply it to every
+// native (CMake) build — the app's own and each library's (reanimated,
+// gesture-handler, screens, ...).
+subprojects { sub ->
+    def addFlexiblePageSizes = {
+        def android = sub.extensions.findByName("android")
+        if (android != null) {
+            android.defaultConfig.externalNativeBuild.cmake.arguments "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        }
+    }
+    if (sub.state.executed) {
+        addFlexiblePageSizes()
+    } else {
+        sub.afterEvaluate { addFlexiblePageSizes() }
+    }
+}
