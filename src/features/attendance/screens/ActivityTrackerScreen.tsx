@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Text } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useSelector } from 'react-redux';
 import { colors } from '../../../theme';
 import { RootState } from '../../../app/store';
@@ -28,7 +29,15 @@ const ActivityTrackerScreen: React.FC = () => {
       ) : (
         <Text style={[styles.cell, styles.snoCell]}>{index + 1}</Text>
       )}
-      <Text style={[styles.cell, styles.timeCell]}>{item.login_time || '-'}</Text>
+      <View style={styles.timeCell}>
+        <Text style={[styles.cell, styles.center]}>{item.login_time || '-'}</Text>
+        {!!item.login_pincode && (
+          <View style={styles.pinRow}>
+            <Icon name="map-marker-outline" size={11} color={colors.accent} />
+            <Text style={styles.pinText}>{item.login_pincode}</Text>
+          </View>
+        )}
+      </View>
       <Text style={[styles.cell, styles.timeCell]}>{item.logout_time || '-'}</Text>
       <Text style={[styles.cell, styles.minCell]}>{item.total_minutes || '0'}</Text>
     </View>
@@ -93,6 +102,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowEven: { backgroundColor: colors.surface },
   cell: { fontSize: 13, color: colors.text },
+  center: { textAlign: 'center' },
+  pinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  pinText: { fontSize: 10, fontWeight: '600', color: colors.accent, marginLeft: 2 },
 });
 
 export default ActivityTrackerScreen;

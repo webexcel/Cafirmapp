@@ -86,6 +86,12 @@ const ViewAttendanceScreen: React.FC = () => {
       <View style={{ flex: 1 }}>
         <Text style={styles.cell} numberOfLines={1}>{item.employee_name}</Text>
         {!!item.login_date && <Text style={styles.dateSub}>{formatDate(item.login_date)}</Text>}
+        {!!item.login_pincode && (
+          <View style={styles.pinRow}>
+            <Icon name="map-marker-outline" size={11} color={colors.accent} />
+            <Text style={styles.pinText}>{item.login_pincode}</Text>
+          </View>
+        )}
         {item.work_mode === 'remote' && <Text style={styles.remoteTag}>REMOTE</Text>}
       </View>
       <Text style={[styles.cell, { width: 70 }]}>{item.login_time || '-'}</Text>
@@ -184,6 +190,8 @@ const styles = StyleSheet.create({
   rowEven: { backgroundColor: colors.surface },
   cell: { fontSize: 12, color: colors.text, textAlign: 'center' },
   dateSub: { fontSize: 10, color: colors.textSecondary, textAlign: 'center', marginTop: 2 },
+  pinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  pinText: { fontSize: 10, fontWeight: '600', color: colors.accent, marginLeft: 2 },
   remoteTag: {
     fontSize: 9, fontWeight: '700', color: colors.error, textAlign: 'center',
     marginTop: 2, letterSpacing: 0.5,

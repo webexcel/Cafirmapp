@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TextInput as RNTextInput,
 } from 'react-native';
 import { Text, TextInput, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -24,6 +25,11 @@ const LoginScreen: React.FC = () => {
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [secureText, setSecureText] = useState(true);
+  const scrollRef = useRef<ScrollView>(null);
+  const passwordRef = useRef<RNTextInput>(null);
+  // Android 15 is edge-to-edge, so adjustResize no longer shrinks the window;
+  // pad for the keyboard ourselves and scroll the form into view on focus.
+  const scrollToForm = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 250);
 
   const {
     control,
@@ -53,11 +59,13 @@ const LoginScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         <View style={styles.container}>
           {/* Logo / Brand */}
@@ -85,6 +93,10 @@ const LoginScreen: React.FC = () => {
                     onChangeText={onChange}
                     onBlur={onBlur}
                     keyboardType="email-address"
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onFocus={scrollToForm}
+                    onSubmitEditing={() => passwordRef.current?.focus()}
                     autoCapitalize="none"
                     autoCorrect={false}
                     left={<TextInput.Icon icon="email-outline" />}
@@ -114,7 +126,11 @@ const LoginScreen: React.FC = () => {
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
+                    ref={passwordRef}
                     secureTextEntry={secureText}
+                    returnKeyType="go"
+                    onFocus={scrollToForm}
+                    onSubmitEditing={handleSubmit(onSubmit)}
                     left={<TextInput.Icon icon="lock-outline" />}
                     right={
                       <TextInput.Icon

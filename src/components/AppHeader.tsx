@@ -1,5 +1,7 @@
 import React from 'react';
+import { StatusBar } from 'react-native';
 import { Appbar } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { colors } from '../theme';
 
@@ -11,11 +13,15 @@ interface AppHeaderProps {
 
 const AppHeader: React.FC<AppHeaderProps> = ({ title, showDrawer = true, showBack = false }) => {
   const navigation = useNavigation();
+  // Android 15 draws apps edge-to-edge, so the header must sit below the
+  // status bar; otherwise the menu/back buttons overlap it and taps are lost.
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, StatusBar.currentHeight ?? 0);
 
   return (
     <Appbar.Header
       style={{ backgroundColor: colors.primary, elevation: 2 }}
-      statusBarHeight={0}
+      statusBarHeight={topInset}
     >
       {showBack && <Appbar.BackAction onPress={() => navigation.goBack()} iconColor="#FFF" />}
       {showDrawer && !showBack && (

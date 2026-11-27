@@ -62,6 +62,13 @@ const DashboardScreen: React.FC = () => {
     }
   }, [todayCheck.data]);
 
+  // Login time + pincode for the tile: the open session if any, otherwise
+  // today's latest login (returned as last_login even after logout).
+  const openRow: any = (todayCheck.data?.data || []).find((r: any) => r.logout_time === null);
+  const lastLogin: any = todayCheck.data?.last_login;
+  const tileRecord = openRow || lastLogin;
+  const loginPincode = openRow?.login_pincode || lastLogin?.login_pincode || null;
+
   // Parse today_work_time "HH:MM:SS" into total seconds for accurate display
   const todayWorkTime = todayCheck.data?.today_work_time || '00:00:00';
   const twParts = todayWorkTime.split(':').map(Number);
@@ -163,6 +170,8 @@ const DashboardScreen: React.FC = () => {
               isLoading={clockIn.isPending || clockOut.isPending}
               completedSeconds={completedSeconds}
               activeElapsedSeconds={activeElapsedSeconds}
+              loginTime={tileRecord?.login_time || null}
+              pincode={loginPincode}
               onToggle={handleToggle}
             />
           )}

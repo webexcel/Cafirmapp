@@ -10,10 +10,12 @@ interface AttendanceWidgetProps {
 	isLoading: boolean;
 	completedSeconds: number;
 	activeElapsedSeconds: number;
+	loginTime?: string | null;
+	pincode?: string | null;
 	onToggle: () => void;
 }
 
-const AttendanceWidget: React.FC<AttendanceWidgetProps> = ({ isActive, isLoading, completedSeconds, activeElapsedSeconds, onToggle }) => {
+const AttendanceWidget: React.FC<AttendanceWidgetProps> = ({ isActive, isLoading, completedSeconds, activeElapsedSeconds, loginTime, pincode, onToggle }) => {
 	const [tickSeconds, setTickSeconds] = useState(activeElapsedSeconds);
 	const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -58,6 +60,24 @@ const AttendanceWidget: React.FC<AttendanceWidgetProps> = ({ isActive, isLoading
 				<Text style={styles.timeValue}>{formatTimerDisplay(totalSeconds)}</Text>
 				<Text style={styles.timeLabel}>Total Today</Text>
 			</View>
+
+			{/* Login time + pincode */}
+			{!!(loginTime || pincode) && (
+				<View style={styles.locRow}>
+					{!!loginTime && (
+						<View style={styles.locItem}>
+							<Icon name="login" size={14} color={colors.textSecondary} />
+							<Text style={styles.locText}>{isActive ? "Logged in at" : "Last login"} {loginTime.slice(0, 5)}</Text>
+						</View>
+					)}
+					{!!pincode && (
+						<View style={styles.pinChip}>
+							<Icon name="map-marker" size={13} color={colors.accent} />
+							<Text style={styles.pinText}>{pincode}</Text>
+						</View>
+					)}
+				</View>
+			)}
 
 			{/* Toggle Button */}
 			<Button
@@ -128,6 +148,36 @@ const styles = StyleSheet.create({
 		fontSize: 12,
 		color: colors.textSecondary,
 		marginLeft: 8,
+	},
+	locRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginTop: -4,
+		marginBottom: 14,
+	},
+	locItem: {
+		flexDirection: "row",
+		alignItems: "center",
+	},
+	locText: {
+		fontSize: 12,
+		color: colors.textSecondary,
+		marginLeft: 6,
+	},
+	pinChip: {
+		flexDirection: "row",
+		alignItems: "center",
+		backgroundColor: colors.accent + "15",
+		borderRadius: 12,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+	},
+	pinText: {
+		fontSize: 12,
+		fontWeight: "700",
+		color: colors.accent,
+		marginLeft: 3,
 	},
 	clockBtn: {
 		borderRadius: 10,
