@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, TextInput, Ke
 import { Text, Button, ActivityIndicator, Menu, Avatar } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
 import EmptyState from '../../../components/EmptyState';
@@ -79,6 +80,7 @@ interface DayCard {
 }
 
 const WeeklyTimesheetScreen: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
+	const insets = useSafeAreaInsets();
 	const user = useSelector((s: RootState) => s.auth.user);
 	const [loading, setLoading] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -382,7 +384,7 @@ const WeeklyTimesheetScreen: React.FC<{ embedded?: boolean }> = ({ embedded }) =
 					)}
 
 					{isDirty() && (
-						<View style={styles.saveBar}>
+						<View style={[styles.saveBar, { paddingBottom: 16 + insets.bottom }]}>
 							<Button
 								mode="contained"
 								onPress={handleSave}
