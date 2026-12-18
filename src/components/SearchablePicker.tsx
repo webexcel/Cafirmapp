@@ -9,6 +9,8 @@ export interface PickerItem {
   label: string;
   /** Extra text to match when searching (e.g. a client's full legal name) */
   searchText?: string;
+  /** Small grey line under the label (e.g. a role) */
+  sublabel?: string;
 }
 
 interface Props {
@@ -93,7 +95,10 @@ const SearchablePicker: React.FC<Props> = ({
                 onPress={() => { onSelect(item.key); close(); }}
                 style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.background }]}
               >
-                <Text style={[styles.rowText, item.key === selectedKey && styles.rowSelected]}>{item.label}</Text>
+                <View style={styles.rowTextWrap}>
+                  <Text style={[styles.rowText, item.key === selectedKey && styles.rowSelected]}>{item.label}</Text>
+                  {item.sublabel ? <Text style={styles.rowSub}>{item.sublabel}</Text> : null}
+                </View>
                 {item.key === selectedKey ? <IconButton icon="check" size={18} iconColor={colors.primary} style={styles.fieldIcon} /> : null}
               </Pressable>
             )}
@@ -121,7 +126,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   count: { fontSize: 12, color: colors.textSecondary, marginTop: 8, marginBottom: 4 },
   row: { paddingVertical: 14, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center' },
-  rowText: { flex: 1, fontSize: 14, color: colors.text },
+  rowTextWrap: { flex: 1 },
+  rowText: { fontSize: 14, color: colors.text },
+  rowSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   rowSelected: { fontWeight: '700', color: colors.primary },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   empty: { textAlign: 'center', color: colors.textSecondary, marginTop: 24 },

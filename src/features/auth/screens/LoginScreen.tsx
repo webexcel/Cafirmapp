@@ -7,6 +7,7 @@ import {
   ScrollView,
   TextInput as RNTextInput,
   StatusBar,
+  Image,
 } from 'react-native';
 import { Text, TextInput, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -73,13 +74,17 @@ const LoginScreen: React.FC = () => {
         <View style={styles.container}>
           {/* Logo / Brand */}
           <View style={styles.brandContainer}>
-            <View style={styles.logoHalo}>
-              <View style={styles.logoCircle}>
-                <Icon name="briefcase-variant" size={34} color={colors.white} />
-              </View>
+            {/* Firm logo (same artwork as the launcher icon) */}
+            <View style={styles.logoCard}>
+              <Image
+                source={require('../../../assets/images/logo.png')}
+                style={styles.logo}
+                resizeMode="contain"
+                accessibilityLabel="Rajagopal & Badri Narayanan, Chartered Accountants"
+              />
             </View>
-            <Text style={styles.brandTitle}>CAfirm</Text>
-            <Text style={styles.brandSubtitle}>Welcome back! Sign in to continue</Text>
+            <Text style={styles.brandTitle}>Welcome back</Text>
+            <Text style={styles.brandSubtitle}>Sign in to continue</Text>
           </View>
 
           {/* Form Card */}
@@ -193,30 +198,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
-  logoHalo: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
+  logoCard: {
+    backgroundColor: colors.white,
+    borderRadius: 24,
+    padding: 16,
+    marginBottom: 18,
+    shadowColor: '#1E1B4B',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    elevation: 4,
   },
-  logoCircle: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+  logo: {
+    width: 170,
+    height: 156, // keeps the 256x235 artwork's aspect ratio
   },
   brandTitle: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '800',
     color: colors.text,
     letterSpacing: 0.3,
