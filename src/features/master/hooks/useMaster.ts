@@ -42,7 +42,7 @@ export const useClientTypes = () =>
   useMasterCrud('clientTypes', masterApi.getClientTypes, masterApi.addClientType, masterApi.deleteClientType);
 
 export const useDocTypes = () =>
-  useMasterCrud('docTypes', masterApi.getDocTypes, masterApi.addDocType, masterApi.deleteDocType);
+  useMasterCrud('docTypes', masterApi.getDocumentTypes, masterApi.addDocumentType, masterApi.deleteDocumentType);
 
 export const useFinYears = () =>
   useMasterCrud('finYears', masterApi.getYears, masterApi.addYear, masterApi.deleteYear);

@@ -5,8 +5,8 @@ import { usePermission } from '../../../context/PermissionProvider';
 
 const ClientTypesScreen: React.FC = () => {
   const { list, addMutation, deleteMutation } = useClientTypes();
-  const { getOperationFlagsById } = usePermission();
-  const flags = getOperationFlagsById(17, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const flags = getOperationFlagsByName('Create Client Type');
 
   return (
     <MasterCrudScreen

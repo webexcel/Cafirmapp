@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, FlatList } from 'react-native';
-import { Text, Button, Menu } from 'react-native-paper';
+import { Text, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
@@ -11,6 +11,7 @@ import { useEmployeeReport } from '../hooks/useReports';
 import { employeeApi } from '../../../api/employee.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const EmployeeReportScreen: React.FC = () => {
   const user = useSelector((s: RootState) => s.auth.user);
@@ -45,23 +46,12 @@ const EmployeeReportScreen: React.FC = () => {
 
       <View style={styles.filterSection}>
         <Text style={styles.label}>Employee</Text>
-        <Menu
-          visible={menuVisible}
-          onDismiss={() => setMenuVisible(false)}
-          anchor={
-            <View style={styles.dropdownInput}>
-              <Text style={[styles.dropdownText, !empName && { color: colors.disabled }]}
-                onPress={() => setMenuVisible(true)}>
-                {empName || 'Select employee'}
-              </Text>
-            </View>
-          }
-        >
-          {employees.map((e: any) => (
-            <Menu.Item key={e.employee_id} title={e.name}
-              onPress={() => { setSelectedEmp(String(e.employee_id)); setMenuVisible(false); }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select employee" value={empName || ''} placeholder="Select employee" searchPlaceholder="Search employees..."
+          selectedKey={selectedEmp}
+          items={employees.map((e: any) => ({ key: String(e.employee_id), label: e.name }))}
+          onSelect={(k) => setSelectedEmp(k)}
+        />
         <Button mode="contained" onPress={handleGenerate} style={styles.genBtn}
           contentStyle={{ height: 42 }} icon="chart-bar">
           Generate Report
@@ -122,7 +112,7 @@ const styles = StyleSheet.create({
   metricsRow: { flexDirection: 'row', marginBottom: 16 },
   card: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 16,
-    elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    elevation: 1, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 3,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 12 },

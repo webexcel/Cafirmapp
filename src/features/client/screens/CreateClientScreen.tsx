@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, TextInput, Button, Menu } from 'react-native-paper';
+import { Text, TextInput, Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -11,6 +11,7 @@ import OverlayLoader from '../../../components/OverlayLoader';
 import { useClients } from '../hooks/useClients';
 import { formatDateToYYYYMMDD } from '../../../utils/dateFormat';
 import { usePermission } from '../../../context/PermissionProvider';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const schema = yup.object({
   name: yup.string().required('Name is required'),
@@ -110,31 +111,13 @@ const CreateClientScreen: React.FC = () => {
         {renderField('displayname', 'Display Name')}
 
         <Text style={styles.label}>Client Type *</Text>
-        <Menu
-          visible={typeMenuVisible}
-          onDismiss={() => setTypeMenuVisible(false)}
-          anchor={
-            <View style={[styles.dropdownInput, errors.clientType && { borderColor: colors.error }]}>
-              <Text
-                style={[styles.dropdownText, !selectedType && { color: colors.disabled }]}
-                onPress={() => setTypeMenuVisible(true)}
-              >
-                {selectedType?.type_name || 'Select client type'}
-              </Text>
-            </View>
-          }
-        >
-          {(clientTypes.data || []).map((t: any) => (
-            <Menu.Item
-              key={t.id}
-              title={t.type_name}
-              onPress={() => {
-                setValue('clientType', String(t.id), { shouldValidate: true });
-                setTypeMenuVisible(false);
-              }}
-            />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select client type" value={selectedType?.type_name || ''} placeholder="Select client type" searchPlaceholder="Search client types..."
+          selectedKey={watch('clientType')}
+          error={!!errors.clientType}
+          items={(clientTypes.data || []).map((t: any) => ({ key: String(t.id), label: t.type_name }))}
+          onSelect={(k) => setValue('clientType', k, { shouldValidate: true })}
+        />
         {errors.clientType && <Text style={styles.error}>{errors.clientType.message}</Text>}
 
         {renderField('contactPerson', 'Contact Person')}

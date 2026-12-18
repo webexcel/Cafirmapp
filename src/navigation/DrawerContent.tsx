@@ -3,7 +3,9 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Divider, TouchableRipple, Avatar } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DrawerContentComponentProps } from '@react-navigation/drawer';
-import { colors } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DeviceInfo from 'react-native-device-info';
+import { colors, colorForName, initialsOf } from '../theme';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { SCREEN } from '../constants/routes';
 import { usePermission } from '../context/PermissionProvider';
@@ -17,6 +19,7 @@ interface DrawerItem {
 const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) => {
   const { user, logout } = useAuth();
   const { menuItems: permissionMenuItems } = usePermission();
+  const insets = useSafeAreaInsets();
 
   // Flatten permission-based menu items into a flat list for the drawer
   const drawerItems: DrawerItem[] = React.useMemo(() => {
@@ -60,8 +63,10 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
   return (
     <View style={styles.container}>
       {/* Profile Header */}
-      <View style={styles.header}>
-        <Avatar.Text size={48} label={initials} style={styles.avatar} />
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 24) + 20 }]}>
+        <View style={styles.avatarCircle}>
+          <Text style={styles.avatarText}>{initialsOf(user?.name || 'User')}</Text>
+        </View>
         <Text style={styles.name} numberOfLines={1}>{user?.name || 'User'}</Text>
         <Text style={styles.email} numberOfLines={1}>{user?.email || ''}</Text>
       </View>
@@ -76,7 +81,9 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
           style={styles.menuItem}
         >
           <View style={styles.menuItemInner}>
-            <Icon name="badge-account-horizontal-outline" size={22} color={colors.textSecondary} />
+            <View style={[styles.iconTile, { backgroundColor: colors.purple + '1A' }]}>
+              <Icon name="badge-account-horizontal-outline" size={20} color={colors.purple} />
+            </View>
             <Text style={styles.menuLabel}>Employee 360</Text>
           </View>
         </TouchableRipple>
@@ -88,7 +95,9 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
             style={styles.menuItem}
           >
             <View style={styles.menuItemInner}>
-              <Icon name={item.icon} size={22} color={colors.textSecondary} />
+              <View style={[styles.iconTile, { backgroundColor: colorForName(item.icon) + '1A' }]}>
+                <Icon name={item.icon} size={20} color={colorForName(item.icon)} />
+              </View>
               <Text style={styles.menuLabel}>{item.label}</Text>
             </View>
           </TouchableRipple>
@@ -100,13 +109,15 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
       {/* Logout */}
       <TouchableRipple onPress={handleLogout} style={styles.menuItem}>
         <View style={styles.menuItemInner}>
-          <Icon name="logout" size={22} color={colors.error} />
+          <View style={[styles.iconTile, { backgroundColor: colors.error + '1A' }]}>
+            <Icon name="logout" size={20} color={colors.error} />
+          </View>
           <Text style={[styles.menuLabel, { color: colors.error }]}>Logout</Text>
         </View>
       </TouchableRipple>
 
-      <View style={styles.footer}>
-        <Text style={styles.version}>CAfirm v1.0.0</Text>
+      <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
+        <Text style={styles.version}>CAfirm v{DeviceInfo.getVersion()}</Text>
       </View>
     </View>
   );
@@ -119,17 +130,18 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 48,
-    paddingBottom: 16,
+    paddingBottom: 20,
     backgroundColor: colors.primary,
   },
-  avatar: {
-    backgroundColor: colors.accent,
-    marginBottom: 10,
+  avatarCircle: {
+    width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 12,
   },
+  avatarText: { fontSize: 20, fontWeight: '800', color: colors.primary },
+  iconTile: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   name: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   email: {
@@ -142,8 +154,10 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   menuItem: {
-    paddingHorizontal: 20,
-    paddingVertical: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    marginHorizontal: 8,
+    borderRadius: 12,
   },
   menuItemInner: {
     flexDirection: 'row',
@@ -152,8 +166,8 @@ const styles = StyleSheet.create({
   menuLabel: {
     fontSize: 14,
     color: colors.text,
-    marginLeft: 16,
-    fontWeight: '500',
+    marginLeft: 14,
+    fontWeight: '600',
   },
   footer: {
     paddingHorizontal: 20,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
-import { Text, Button, ActivityIndicator, Menu, Avatar } from 'react-native-paper';
+import { Text, Button, ActivityIndicator, Avatar } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { timesheetApi } from '../../../api/timesheet.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { employeeApi } from '../../../api/employee.api';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 // Monday-first, matching the backend's ISO week (moment isoWeek = Mon–Sun).
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -251,11 +252,13 @@ const WeeklyTimesheetScreen: React.FC<{ embedded?: boolean }> = ({ embedded }) =
 
 			{/* Employee Selector */}
 			<View style={styles.empSelector}>
-				<Menu
-					visible={menuVisible}
-					onDismiss={() => setMenuVisible(false)}
-					anchor={
-						<TouchableOpacity style={styles.empButton} onPress={() => setMenuVisible(true)}>
+				<SearchablePicker
+					title="Select employee" value={selectedEmployee?.name || ''} placeholder="Select Employee" searchPlaceholder="Search employees..."
+					selectedKey={selectedEmpId != null ? String(selectedEmpId) : undefined}
+					items={employees.map((emp) => ({ key: String(emp.employee_id), label: emp.name }))}
+					onSelect={(k) => setSelectedEmpId(Number(k))}
+					renderTrigger={(open) => (
+						<TouchableOpacity style={styles.empButton} onPress={open}>
 							<Avatar.Text
 								size={32}
 								label={selectedEmployee ? getInitials(selectedEmployee.name) : 'U'}
@@ -269,23 +272,8 @@ const WeeklyTimesheetScreen: React.FC<{ embedded?: boolean }> = ({ embedded }) =
 							</View>
 							<Icon name="chevron-down" size={20} color={colors.textSecondary} />
 						</TouchableOpacity>
-					}
-					contentStyle={styles.menuContent}
-				>
-					<ScrollView style={styles.menuScroll}>
-						{employees.map((emp) => (
-							<Menu.Item
-								key={emp.employee_id}
-								title={emp.name}
-								leadingIcon={selectedEmpId === emp.employee_id ? 'check' : undefined}
-								onPress={() => {
-									setSelectedEmpId(emp.employee_id);
-									setMenuVisible(false);
-								}}
-							/>
-						))}
-					</ScrollView>
-				</Menu>
+					)}
+				/>
 			</View>
 
 			{/* Week Navigator */}
@@ -516,7 +504,7 @@ const styles = StyleSheet.create({
 		padding: 14,
 		marginBottom: 10,
 		elevation: 1,
-		shadowColor: '#000',
+		shadowColor: '#1E1B4B',
 		shadowOffset: { width: 0, height: 1 },
 		shadowOpacity: 0.06,
 		shadowRadius: 3,
@@ -530,7 +518,7 @@ const styles = StyleSheet.create({
 		borderRadius: 12,
 		marginBottom: 12,
 		elevation: 1,
-		shadowColor: '#000',
+		shadowColor: '#1E1B4B',
 		shadowOffset: { width: 0, height: 1 },
 		shadowOpacity: 0.06,
 		shadowRadius: 3,

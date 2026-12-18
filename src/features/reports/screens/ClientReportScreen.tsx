@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Button, Menu, TextInput } from 'react-native-paper';
+import { Text, Button, TextInput } from 'react-native-paper';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
 import MetricCard from '../../../components/MetricCard';
@@ -10,6 +10,7 @@ import OverlayLoader from '../../../components/OverlayLoader';
 import { useClientReport } from '../hooks/useReports';
 import { clientApi } from '../../../api/clientMgmt.api';
 import { formatDateToYYYYMMDD } from '../../../utils/dateFormat';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const ClientReportScreen: React.FC = () => {
   const { report } = useClientReport();
@@ -30,13 +31,16 @@ const ClientReportScreen: React.FC = () => {
     if (!selectedClient) return;
     report.mutate(
       { client_id: selectedClient, start_date: startDate, end_date: endDate },
-      { onSuccess: (res) => setReportData(res.data.data) },
+      {
+        // API returns the task list in `data` and the totals in `count`
+        onSuccess: (res: any) => setReportData({ ...(res.data.count || {}), tasks: res.data.data || [] }),
+      },
     );
   };
 
-  const getStatusKey = (status: number) => {
-    if (status === 0) return 'pending';
-    if (status === 1) return 'inprogress';
+  const getStatusKey = (status: number | string) => {
+    if (Number(status) === 0) return 'pending';
+    if (Number(status) === 1) return 'inprogress';
     return 'completed';
   };
 
@@ -47,23 +51,12 @@ const ClientReportScreen: React.FC = () => {
 
       <View style={styles.filterSection}>
         <Text style={styles.label}>Client</Text>
-        <Menu
-          visible={menuVisible}
-          onDismiss={() => setMenuVisible(false)}
-          anchor={
-            <View style={styles.dropdownInput}>
-              <Text style={[styles.dropdownText, !clientName && { color: colors.disabled }]}
-                onPress={() => setMenuVisible(true)}>
-                {clientName || 'Select client'}
-              </Text>
-            </View>
-          }
-        >
-          {clients.map((c: any) => (
-            <Menu.Item key={c.client_id} title={c.display_name || c.client_name}
-              onPress={() => { setSelectedClient(String(c.client_id)); setMenuVisible(false); }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select client" value={clientName || ''} placeholder="Select client" searchPlaceholder="Search clients..."
+          selectedKey={selectedClient}
+          items={clients.map((c: any) => ({ key: String(c.client_id), label: c.display_name || c.client_name, searchText: c.client_name }))}
+          onSelect={(k) => setSelectedClient(k)}
+        />
 
         <View style={styles.dateRow}>
           <View style={{ flex: 1, marginRight: 8 }}>
@@ -139,7 +132,7 @@ const styles = StyleSheet.create({
   metricsRow: { flexDirection: 'row', marginBottom: 16 },
   card: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 16,
-    elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    elevation: 1, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 3,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 12 },

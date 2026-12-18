@@ -1,4 +1,5 @@
 import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,22 +29,34 @@ const BottomTabs: React.FC = () => {
   <Tab.Navigator
     screenOptions={({ route }) => ({
       headerShown: false,
-      tabBarIcon: ({ color, size }) => (
-        <Icon name={tabIcons[route.name] || 'circle'} size={size} color={color} />
+      // Active tab: filled icon on a soft pill
+      tabBarIcon: ({ color, focused }) => (
+        <View style={[tabStyles.pill, focused && tabStyles.pillActive]}>
+          <Icon
+            name={focused ? (tabIcons[route.name] || 'circle').replace('-outline', '') : tabIcons[route.name] || 'circle'}
+            size={22}
+            color={color}
+          />
+        </View>
       ),
       tabBarActiveTintColor: colors.primary,
       tabBarInactiveTintColor: colors.disabled,
       tabBarStyle: {
         backgroundColor: colors.surface,
-        borderTopColor: colors.border,
-        borderTopWidth: 1,
-        height: 60 + insets.bottom,
+        borderTopWidth: 0,
+        height: 66 + insets.bottom,
         paddingBottom: 8 + insets.bottom,
-        paddingTop: 4,
+        paddingTop: 6,
+        elevation: 12,
+        shadowColor: '#1E1B4B',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
       },
       tabBarLabelStyle: {
         fontSize: 11,
-        fontWeight: '600',
+        fontWeight: '700',
+        marginTop: 2,
       },
     })}
   >
@@ -56,3 +69,8 @@ const BottomTabs: React.FC = () => {
 };
 
 export default BottomTabs;
+
+const tabStyles = StyleSheet.create({
+  pill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pillActive: { backgroundColor: colors.primarySoft },
+});

@@ -8,9 +8,9 @@ import AppHeader from '../../../components/AppHeader';
 import StatusBadge from '../../../components/StatusBadge';
 import { formatDate } from '../../../utils/dateFormat';
 
-const getStatusKey = (status: number) => {
-  if (status === 0) return 'pending';
-  if (status === 1) return 'inprogress';
+const getStatusKey = (status: number | string) => {
+  if (Number(status) === 0) return 'pending';
+  if (Number(status) === 1) return 'inprogress';
   return 'completed';
 };
 
@@ -90,14 +90,14 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32 },
   headerCard: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 16, marginBottom: 12,
-    elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    elevation: 1, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 3,
   },
   taskName: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 10 },
   badges: { flexDirection: 'row', gap: 8 },
   detailsCard: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 16, marginBottom: 12,
-    elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    elevation: 1, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 3,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 12 },

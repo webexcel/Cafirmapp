@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Text } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { colors } from '../../../theme';
+import { colors, colorForName } from '../../../theme';
 import { formatDate } from '../../../utils/dateFormat';
 
 interface Task {
@@ -19,8 +19,8 @@ interface RecentTasksProps {
 const RecentTasks: React.FC<RecentTasksProps> = ({ data }) => {
   const renderItem = ({ item }: { item: Task }) => (
     <View style={styles.item}>
-      <View style={styles.iconContainer}>
-        <Icon name="clipboard-text-outline" size={20} color={colors.accent} />
+      <View style={[styles.iconContainer, { backgroundColor: colorForName(item.task_name) + '1A' }]}>
+        <Icon name="clipboard-text" size={20} color={colorForName(item.task_name)} />
       </View>
       <View style={styles.content}>
         <Text style={styles.taskName} numberOfLines={1}>{item.task_name}</Text>
@@ -39,7 +39,12 @@ const RecentTasks: React.FC<RecentTasksProps> = ({ data }) => {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Recent Tasks</Text>
+      <View style={styles.headRow}>
+        <View style={styles.headIcon}>
+          <Icon name="clipboard-check" size={16} color={colors.white} />
+        </View>
+        <Text style={styles.heading}>Recent Tasks</Text>
+      </View>
       <FlatList
         data={data}
         keyExtractor={(_, i) => String(i)}
@@ -55,32 +60,32 @@ const RecentTasks: React.FC<RecentTasksProps> = ({ data }) => {
 };
 
 const styles = StyleSheet.create({
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  headIcon: { width: 28, height: 28, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
-    elevation: 1,
-    shadowColor: '#000',
+    elevation: 2,
+    shadowColor: '#1E1B4B',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
   },
   heading: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
     color: colors.text,
-    marginBottom: 12,
   },
   item: {
     flexDirection: 'row',
     paddingVertical: 10,
   },
   iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: colors.accent + '15',
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

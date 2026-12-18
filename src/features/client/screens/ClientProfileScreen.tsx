@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   detailsCard: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 16,
     marginBottom: 12, elevation: 1,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3,
+    shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 12 },
   field: {

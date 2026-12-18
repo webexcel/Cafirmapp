@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, TextInput, Button, Menu } from 'react-native-paper';
+import { Text, TextInput, Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -8,10 +8,12 @@ import * as yup from 'yup';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
 import OverlayLoader from '../../../components/OverlayLoader';
+import SearchablePicker from '../../../components/SearchablePicker';
 import { useTasks } from '../hooks/useTasks';
 import { clientApi } from '../../../api/clientMgmt.api';
 import { taskApi } from '../../../api/task.api';
 import { employeeApi } from '../../../api/employee.api';
+import { masterApi } from '../../../api/master.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { formatDateToYYYYMMDD } from '../../../utils/dateFormat';
@@ -22,6 +24,7 @@ const schema = yup.object({
   client: yup.string().required('Client is required'),
   service: yup.string().required('Service is required'),
   priority: yup.string().required('Priority is required'),
+  year: yup.string().required('Financial year is required'),
 });
 
 const priorities = ['Low', 'Medium', 'Critical'];
@@ -36,12 +39,13 @@ const CreateTaskScreen: React.FC = () => {
   const [clients, setClients] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
+  const [years, setYears] = useState<any[]>([]);
+  const [assignError, setAssignError] = useState('');
   const [selectedEmployees, setSelectedEmployees] = useState<number[]>([]);
-  const [menuVisible, setMenuVisible] = useState<string>('');
 
   const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: { taskName: '', client: '', service: '', priority: '' },
+    defaultValues: { taskName: '', client: '', service: '', priority: '', year: '' },
   });
 
   const watchClient = watch('client');
@@ -49,6 +53,21 @@ const CreateTaskScreen: React.FC = () => {
 
   useEffect(() => {
     clientApi.getAll().then((r) => setClients(r.data.data || [])).catch(() => {});
+    masterApi.getYears()
+      .then((r) => {
+        const list = r.data.data || [];
+        setYears(list);
+        // Default to the financial year (Apr–Mar) containing today
+        const now = new Date();
+        const fyStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+        const current = list.find((y: any) => {
+          const m = String(y.year).match(/\d{4}|\d{2}/);
+          if (!m) return false;
+          return (m[0].length === 2 ? 2000 + Number(m[0]) : Number(m[0])) === fyStart;
+        }) || list[list.length - 1];
+        if (current) setValue('year', String(current.id));
+      })
+      .catch(() => setYears([]));
   }, []);
 
   useEffect(() => {
@@ -64,7 +83,12 @@ const CreateTaskScreen: React.FC = () => {
   useEffect(() => {
     if (watchService) {
       employeeApi.getByPermission({ emp_id: user?.employee_id })
-        .then((r) => setEmployees(r.data.data || []))
+        .then((r) => {
+          const list = r.data.data || [];
+          setEmployees(list);
+          // Non-admins only get themselves back, so pre-select them
+          if (list.length === 1) setSelectedEmployees([list[0].employee_id]);
+        })
         .catch(() => setEmployees([]));
     }
   }, [watchService]);
@@ -72,8 +96,10 @@ const CreateTaskScreen: React.FC = () => {
   const selectedClient = clients.find((c) => String(c.client_id) === watchClient);
   const selectedService = services.find((s) => String(s.service_id || s.id) === watchService);
   const selectedPriority = watch('priority');
+  const selectedYear = years.find((y) => String(y.id) === watch('year'));
 
   const toggleEmployee = (id: number) => {
+    setAssignError('');
     setSelectedEmployees((prev) =>
       prev.includes(id) ? prev.filter((e) => e !== id) : [...prev, id],
     );
@@ -95,6 +121,10 @@ const CreateTaskScreen: React.FC = () => {
   }
 
   const onSubmit = (data: any) => {
+    if (selectedEmployees.length === 0) {
+      setAssignError('Select at least one employee');
+      return;
+    }
     const today = formatDateToYYYYMMDD(new Date());
     addMutation.mutate(
       {
@@ -105,38 +135,26 @@ const CreateTaskScreen: React.FC = () => {
         assignDate: today,
         dueDate: today,
         priority: data.priority,
+        year_id: data.year,
         description: '',
       },
       { onSuccess: () => navigation.goBack() },
     );
   };
 
-  const DropdownField: React.FC<{
+  // Every select field opens a searchable list
+  // A plain render function (not a component defined in render), so the
+  // picker isn't remounted, and its list closed, whenever this screen re-renders.
+  const renderDropdown = ({ label, menuKey, value, placeholder, items, onSelect, error }: {
     label: string; menuKey: string; value: string; placeholder: string;
     items: { key: string; label: string }[]; onSelect: (v: string) => void; error?: string;
-  }> = ({ label, menuKey, value, placeholder, items, onSelect, error }) => (
-    <View>
-      <Text style={styles.label}>{label} *</Text>
-      <Menu
-        visible={menuVisible === menuKey}
-        onDismiss={() => setMenuVisible('')}
-        anchor={
-          <View style={[styles.dropdownInput, error ? { borderColor: colors.error } : null]}>
-            <Text
-              style={[styles.dropdownText, !value && { color: colors.disabled }]}
-              onPress={() => setMenuVisible(menuKey)}
-            >
-              {value || placeholder}
-            </Text>
-          </View>
-        }
-      >
-        {items.map((i) => (
-          <Menu.Item key={i.key} title={i.label} onPress={() => { onSelect(i.key); setMenuVisible(''); }} />
-        ))}
-      </Menu>
-      {error && <Text style={styles.error}>{error}</Text>}
-    </View>
+  }) => (
+    <SearchablePicker
+      label={label} value={value} placeholder={placeholder} items={items}
+      selectedKey={watch(menuKey as any) as string}
+      onSelect={onSelect} error={error}
+      searchPlaceholder={`Search ${label.toLowerCase()}...`}
+    />
   );
 
   return (
@@ -158,17 +176,20 @@ const CreateTaskScreen: React.FC = () => {
         />
         {errors.taskName && <Text style={styles.error}>{errors.taskName.message}</Text>}
 
-        <DropdownField label="Client" menuKey="client" value={selectedClient?.display_name || selectedClient?.client_name || ''}
-          placeholder="Select client" items={clients.map((c) => ({ key: String(c.client_id), label: c.display_name || c.client_name }))}
+        <SearchablePicker label="Client" value={selectedClient?.display_name || selectedClient?.client_name || ''}
+          placeholder="Select client" searchPlaceholder="Search clients..."
+          items={clients.map((c) => ({
+            key: String(c.client_id),
+            label: c.display_name || c.client_name,
+            searchText: c.client_name,
+          }))}
           onSelect={(v) => setValue('client', v, { shouldValidate: true })} error={errors.client?.message} />
 
-        <DropdownField label="Service" menuKey="service" value={selectedService?.service_name || ''}
-          placeholder="Select service" items={services.map((s) => ({ key: String(s.service_id || s.id), label: s.service_name }))}
-          onSelect={(v) => setValue('service', v, { shouldValidate: true })} error={errors.service?.message} />
+        {renderDropdown({ label: 'Service', menuKey: 'service', value: selectedService?.service_name || '', placeholder: 'Select service', items: services.map((s) => ({ key: String(s.service_id || s.id), label: s.service_name })), onSelect: (v) => setValue('service', v, { shouldValidate: true }), error: errors.service?.message })}
 
-        <DropdownField label="Priority" menuKey="priority" value={selectedPriority}
-          placeholder="Select priority" items={priorities.map((p) => ({ key: p, label: p }))}
-          onSelect={(v) => setValue('priority', v, { shouldValidate: true })} error={errors.priority?.message} />
+        {renderDropdown({ label: 'Priority', menuKey: 'priority', value: selectedPriority, placeholder: 'Select priority', items: priorities.map((p) => ({ key: p, label: p })), onSelect: (v) => setValue('priority', v, { shouldValidate: true }), error: errors.priority?.message })}
+
+        {renderDropdown({ label: 'Financial Year', menuKey: 'year', value: selectedYear?.year || '', placeholder: years.length ? 'Select financial year' : 'No financial years available', items: years.map((y) => ({ key: String(y.id), label: String(y.year) })), onSelect: (v) => setValue('year', v, { shouldValidate: true }), error: errors.year?.message })}
 
         {/* Employee Selection */}
         {employees.length > 0 && (
@@ -189,6 +210,7 @@ const CreateTaskScreen: React.FC = () => {
                 </View>
               ))}
             </View>
+            {assignError ? <Text style={styles.error}>{assignError}</Text> : null}
           </View>
         )}
 

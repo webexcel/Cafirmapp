@@ -12,6 +12,10 @@ const OFFICE_LATITUDE = 13.141954;
 const OFFICE_LONGITUDE = 80.249285;
 const OFFICE_RADIUS_METERS = 50;
 
+// Location fix quality: stop early once this accurate, else give up after MAX_WAIT_MS
+const GOOD_ACCURACY_M = 25;
+const MAX_WAIT_MS = 8000;
+
 async function requestAndroidPermission(): Promise<boolean> {
 	const granted = await PermissionsAndroid.request(
 		PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
@@ -66,21 +70,38 @@ export async function getCurrentLocation(): Promise<LocationCoords | null> {
 		}
 	}
 
+	// Watch GPS for a few seconds and keep the most accurate reading, instead
+	// of taking the first (often a coarse Wi-Fi/cell or cached) fix. Stops as
+	// soon as a reading is accurate to GOOD_ACCURACY_M.
 	return new Promise((resolve) => {
-		Geolocation.getCurrentPosition(
+		let best: { latitude: number; longitude: number; accuracy: number } | null = null;
+		let done = false;
+		let watchId: number | null = null;
+
+		const finish = () => {
+			if (done) return;
+			done = true;
+			if (watchId !== null) Geolocation.clearWatch(watchId);
+			clearTimeout(timer);
+			resolve(best ? { latitude: best.latitude, longitude: best.longitude } : null);
+		};
+		const timer = setTimeout(finish, MAX_WAIT_MS);
+
+		watchId = Geolocation.watchPosition(
 			(position) => {
-				resolve({
-					latitude: position.coords.latitude,
-					longitude: position.coords.longitude,
-				});
+				const { latitude, longitude, accuracy } = position.coords;
+				const acc = accuracy ?? Number.MAX_VALUE;
+				if (!best || acc < best.accuracy) best = { latitude, longitude, accuracy: acc };
+				if (acc <= GOOD_ACCURACY_M) finish();
 			},
-			() => {
-				resolve(null);
-			},
+			() => finish(),
 			{
 				enableHighAccuracy: true,
-				timeout: 15000,
-				maximumAge: 10000,
+				distanceFilter: 0,
+				interval: 1000,
+				fastestInterval: 500,
+				forceRequestLocation: true,
+				showLocationDialog: true,
 			},
 		);
 	});

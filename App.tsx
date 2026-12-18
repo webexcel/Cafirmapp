@@ -13,6 +13,7 @@ import { queryClient } from './src/app/queryClient';
 import { paperTheme, navigationTheme, colors } from './src/theme';
 import { PermissionProvider } from './src/context/PermissionProvider';
 import RootNavigator from './src/navigation/RootNavigator';
+import UpdatePrompt from './src/components/UpdatePrompt';
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -41,6 +42,7 @@ const App: React.FC = () => {
               />
               <PermissionProvider>
                 <RootNavigator />
+                <UpdatePrompt />
               </PermissionProvider>
             </NavigationContainer>
           </SafeAreaProvider>

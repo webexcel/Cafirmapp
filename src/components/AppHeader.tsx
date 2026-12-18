@@ -20,7 +20,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ title, showDrawer = true, showBac
 
   return (
     <Appbar.Header
-      style={{ backgroundColor: colors.primary, elevation: 2 }}
+      style={{ backgroundColor: colors.primary, elevation: 0 }}
       statusBarHeight={topInset}
     >
       {showBack && <Appbar.BackAction onPress={() => navigation.goBack()} iconColor="#FFF" />}
@@ -31,7 +31,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ title, showDrawer = true, showBac
           iconColor="#FFF"
         />
       )}
-      <Appbar.Content title={title} titleStyle={{ color: '#FFF', fontSize: 17, fontWeight: '600' }} />
+      <Appbar.Content title={title} titleStyle={{ color: '#FFF', fontSize: 19, fontWeight: '700', letterSpacing: 0.2 }} />
     </Appbar.Header>
   );
 };

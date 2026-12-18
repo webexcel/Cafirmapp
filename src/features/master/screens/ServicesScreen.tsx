@@ -5,8 +5,8 @@ import { usePermission } from '../../../context/PermissionProvider';
 
 const ServicesScreen: React.FC = () => {
   const { list, addMutation, deleteMutation } = useServices();
-  const { getOperationFlagsById } = usePermission();
-  const flags = getOperationFlagsById(17, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const flags = getOperationFlagsByName('Create Service');
 
   return (
     <MasterCrudScreen

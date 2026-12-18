@@ -16,7 +16,16 @@ export const paperTheme = {
     onSurface: colors.text,
     outline: colors.border,
     surfaceVariant: colors.background,
+    primaryContainer: colors.primarySoft,
+    onPrimaryContainer: colors.primaryDark,
+    secondaryContainer: colors.primarySoft,
+    onSecondaryContainer: colors.primaryDark,
+    elevation: {
+      ...MD3LightTheme.colors.elevation,
+      level2: colors.surface, // menus/dialogs stay white instead of tinted
+    },
   },
+  roundness: 3,
 };
 
 export const navigationTheme = {
@@ -31,5 +40,5 @@ export const navigationTheme = {
   },
 };
 
-export { colors } from './colors';
+export { colors, avatarPalette, colorForName, initialsOf } from './colors';
 export { typography } from './typography';

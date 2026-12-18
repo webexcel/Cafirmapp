@@ -5,8 +5,8 @@ import { usePermission } from '../../../context/PermissionProvider';
 
 const FinYearScreen: React.FC = () => {
   const { list, addMutation, deleteMutation } = useFinYears();
-  const { getOperationFlagsById } = usePermission();
-  const flags = getOperationFlagsById(17, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const flags = getOperationFlagsByName('Create Fin Year');
 
   return (
     <MasterCrudScreen

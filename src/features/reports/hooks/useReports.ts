@@ -12,14 +12,14 @@ export const useEmployeeReport = () => {
     mutationFn: (data: any) => reportsApi.employeeYearly(data),
   });
   const daily = useMutation({
-    mutationFn: (data: any) => reportsApi.employeeDaily(data),
+    mutationFn: (data: any) => reportsApi.employeeReport(data),
   });
   return { monthly, weekly, yearly, daily };
 };
 
 export const useClientReport = () => {
   const report = useMutation({
-    mutationFn: (data: any) => reportsApi.clientDatewise(data),
+    mutationFn: (data: any) => reportsApi.clientReport(data),
   });
   return { report };
 };

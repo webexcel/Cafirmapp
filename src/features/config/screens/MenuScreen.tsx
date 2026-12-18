@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
-import { Text, TextInput, Button, IconButton, Menu } from 'react-native-paper';
+import { Text, TextInput, Button, IconButton } from 'react-native-paper';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
 import EmptyState from '../../../components/EmptyState';
@@ -10,6 +10,7 @@ import { useMenuConfig } from '../hooks/useConfig';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { useNavigation } from '@react-navigation/native';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const MenuScreen: React.FC = () => {
   const user = useSelector((s: RootState) => s.auth.user);
@@ -80,20 +81,12 @@ const MenuScreen: React.FC = () => {
       <View style={styles.addSection}>
         {/* Menu Type */}
         <Text style={styles.label}>Type</Text>
-        <Menu
-          visible={typeMenuVisible}
-          onDismiss={() => setTypeMenuVisible(false)}
-          anchor={
-            <View style={styles.dropdownInput}>
-              <Text style={styles.dropdownText} onPress={() => setTypeMenuVisible(true)}>
-                {menuType === '0' ? 'Parent Menu' : 'Sub Menu'}
-              </Text>
-            </View>
-          }
-        >
-          <Menu.Item title="Parent Menu" onPress={() => { setMenuType('0'); setTypeMenuVisible(false); }} />
-          <Menu.Item title="Sub Menu" onPress={() => { setMenuType('1'); setTypeMenuVisible(false); }} />
-        </Menu>
+        <SearchablePicker
+          title="Select menu type" value={menuType === '0' ? 'Parent Menu' : 'Sub Menu'} placeholder="Select menu type"
+          selectedKey={menuType}
+          items={[{ key: '0', label: 'Parent Menu' }, { key: '1', label: 'Sub Menu' }]}
+          onSelect={(k) => setMenuType(k as '0' | '1')}
+        />
 
         {menuType === '0' ? (
           <>
@@ -105,23 +98,12 @@ const MenuScreen: React.FC = () => {
         ) : (
           <>
             <Text style={styles.label}>Parent Menu</Text>
-            <Menu
-              visible={parentMenuVisible}
-              onDismiss={() => setParentMenuVisible(false)}
-              anchor={
-                <View style={styles.dropdownInput}>
-                  <Text style={[styles.dropdownText, !selectedParent && { color: colors.disabled }]}
-                    onPress={() => setParentMenuVisible(true)}>
-                    {selectedParent?.menu_name || 'Select parent menu'}
-                  </Text>
-                </View>
-              }
-            >
-              {(parentMenus.data || []).map((p: any) => (
-                <Menu.Item key={p.menu_id} title={p.menu_name}
-                  onPress={() => { setParentId(String(p.menu_id)); setParentMenuVisible(false); }} />
-              ))}
-            </Menu>
+            <SearchablePicker
+              title="Select parent menu" value={selectedParent?.menu_name || ''} placeholder="Select parent menu" searchPlaceholder="Search menus..."
+              selectedKey={parentId}
+              items={(parentMenus.data || []).map((p: any) => ({ key: String(p.menu_id), label: p.menu_name }))}
+              onSelect={(k) => setParentId(k)}
+            />
 
             <Text style={styles.label}>Sub Menu Name</Text>
             <TextInput mode="outlined" placeholder="Enter sub menu name" value={subMenuName}

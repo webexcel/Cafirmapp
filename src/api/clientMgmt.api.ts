@@ -9,9 +9,9 @@ export const clientMgmtApi = {
     api.post(`${EP.CLIENT}/addClient`, data),
 
   delete: (data: { client_id: number }) =>
-    api.post(`${EP.CLIENT}/deleteClient`, data),
+    api.post(`${EP.CLIENT}/deleteClient`, { id: data.client_id }),
 
-  getDetails: (data: { client_id: number }) =>
+  getDetails: (data: { id: number }) =>
     api.post(`${EP.CLIENT}/getClientDetails`, data),
 
   edit: (data: any) =>

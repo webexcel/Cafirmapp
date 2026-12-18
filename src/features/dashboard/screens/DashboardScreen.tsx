@@ -74,10 +74,17 @@ const DashboardScreen: React.FC = () => {
   const twParts = todayWorkTime.split(':').map(Number);
   const completedSeconds = (twParts[0] || 0) * 3600 + (twParts[1] || 0) * 60 + (twParts[2] || 0);
 
+  // True from the tap until the punch is saved (GPS fix + server call)
+  const [locating, setLocating] = useState(false);
+
   const handleToggle = async () => {
+    if (locating) return; // ignore extra taps: avoids double punches
+    setLocating(true);
+    const done = () => setLocating(false);
     if (isActive) {
       if (!currentAttId) {
         Toast.show({ type: 'error', text1: 'No active session found' });
+        done();
         return;
       }
       // Log, don't block: capture location best-effort; never block logout.
@@ -95,6 +102,7 @@ const DashboardScreen: React.FC = () => {
             setCurrentAttId(null);
             setActiveElapsedSeconds(0);
           },
+          onSettled: done,
         },
       );
     } else {
@@ -114,6 +122,7 @@ const DashboardScreen: React.FC = () => {
             setIsActive(true);
             setActiveElapsedSeconds(0);
           },
+          onSettled: done,
         },
       );
     }
@@ -168,6 +177,7 @@ const DashboardScreen: React.FC = () => {
             <AttendanceWidget
               isActive={isActive}
               isLoading={clockIn.isPending || clockOut.isPending}
+              isLocating={locating}
               completedSeconds={completedSeconds}
               activeElapsedSeconds={activeElapsedSeconds}
               loginTime={tileRecord?.login_time || null}

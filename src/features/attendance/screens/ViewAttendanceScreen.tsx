@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
-import { Text, Button, Menu } from 'react-native-paper';
+import { Text, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../../theme';
 import AppHeader from '../../../components/AppHeader';
 import EmptyState from '../../../components/EmptyState';
+import AttendanceCard from '../components/AttendanceCard';
 import OverlayLoader from '../../../components/OverlayLoader';
 import { useAttendanceByDate } from '../hooks/useAttendance';
 import { employeeApi } from '../../../api/employee.api';
@@ -12,6 +13,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { formatDateToYYYYMMDD, formatDate } from '../../../utils/dateFormat';
 import DatePickerField from '../../../components/DatePickerField';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 // Sentinel for the admin/manager "see everyone" option.
 const ALL_EMPLOYEES = 'ALL';
@@ -80,32 +82,8 @@ const ViewAttendanceScreen: React.FC = () => {
 
   const handleSearch = () => runSearch(selectedEmp);
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => (
-    <View style={[styles.row, index % 2 === 0 && styles.rowEven]}>
-      <Text style={[styles.cell, { width: 36 }]}>{index + 1}</Text>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.cell} numberOfLines={1}>{item.employee_name}</Text>
-        {!!item.login_date && <Text style={styles.dateSub}>{formatDate(item.login_date)}</Text>}
-        {!!item.login_pincode && (
-          <View style={styles.pinRow}>
-            <Icon name="map-marker-outline" size={11} color={colors.accent} />
-            <Text style={styles.pinText}>{item.login_pincode}</Text>
-          </View>
-        )}
-        {item.work_mode === 'remote' && <Text style={styles.remoteTag}>REMOTE</Text>}
-      </View>
-      <Text style={[styles.cell, { width: 70 }]}>{item.login_time || '-'}</Text>
-      <View style={{ width: 70 }}>
-        <Text style={styles.cell}>{item.logout_time || '-'}</Text>
-        {!!item.logout_pincode && (
-          <View style={styles.pinRow}>
-            <Icon name="map-marker-outline" size={11} color={colors.accent} />
-            <Text style={styles.pinText}>{item.logout_pincode}</Text>
-          </View>
-        )}
-      </View>
-      <Text style={[styles.cell, { width: 60 }]}>{item.total_time || '0'}</Text>
-    </View>
+  const renderItem = ({ item }: { item: any }) => (
+    <AttendanceCard item={item} showEmployee showDate />
   );
 
   return (
@@ -116,27 +94,12 @@ const ViewAttendanceScreen: React.FC = () => {
       <View style={styles.filterSection}>
         {/* Employee Dropdown */}
         <Text style={styles.label}>Employee</Text>
-        <Menu
-          visible={menuVisible}
-          onDismiss={() => setMenuVisible(false)}
-          anchor={
-            <View style={styles.dropdownInput}>
-              <Text style={[styles.dropdownText, !empName && { color: colors.disabled }]}
-                onPress={() => setMenuVisible(true)}>
-                {empName || 'Select employee'}
-              </Text>
-            </View>
-          }
-        >
-          {isAdminView && (
-            <Menu.Item key={ALL_EMPLOYEES} title="All Employees"
-              onPress={() => { setSelectedEmp(ALL_EMPLOYEES); setMenuVisible(false); }} />
-          )}
-          {employees.map((e: any) => (
-            <Menu.Item key={e.employee_id} title={e.name}
-              onPress={() => { setSelectedEmp(String(e.employee_id)); setMenuVisible(false); }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select employee" value={empName} placeholder="Select employee" searchPlaceholder="Search employees..."
+          selectedKey={selectedEmp}
+          items={[...(isAdminView ? [{ key: ALL_EMPLOYEES, label: 'All Employees' }] : []), ...employees.map((e: any) => ({ key: String(e.employee_id), label: e.name }))]}
+          onSelect={(k) => setSelectedEmp(k)}
+        />
 
         <View style={styles.dateRow}>
           <View style={{ flex: 1, marginRight: 8 }}>
@@ -155,18 +118,15 @@ const ViewAttendanceScreen: React.FC = () => {
         </Button>
       </View>
 
-      {/* Table Header */}
-      <View style={styles.tableHeader}>
-        <Text style={[styles.headerCell, { width: 36 }]}>#</Text>
-        <Text style={[styles.headerCell, { flex: 1 }]}>Name</Text>
-        <Text style={[styles.headerCell, { width: 70 }]}>In</Text>
-        <Text style={[styles.headerCell, { width: 70 }]}>Out</Text>
-        <Text style={[styles.headerCell, { width: 60 }]}>Total</Text>
-      </View>
+      {data.length > 0 && (
+        <Text style={styles.resultCount}>
+          {data.length} record{data.length === 1 ? '' : 's'}
+        </Text>
+      )}
 
       <FlatList
         data={data}
-        keyExtractor={(_, i) => String(i)}
+        keyExtractor={(r, i) => `${r.employee_id}-${r.login_date}-${i}`}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={<EmptyState icon="calendar-blank-outline" title="No records" subtitle="Select employee and dates, then search" />}
@@ -177,7 +137,10 @@ const ViewAttendanceScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
-  filterSection: { backgroundColor: colors.surface, padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  filterSection: {
+    backgroundColor: colors.surface, padding: 16, margin: 16, marginBottom: 0, borderRadius: 16,
+    shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2,
+  },
   label: { fontSize: 12, fontWeight: '600', color: colors.text, marginBottom: 4, marginTop: 8 },
   dropdownInput: {
     borderWidth: 1, borderColor: colors.border, borderRadius: 8, backgroundColor: colors.surface,
@@ -187,13 +150,14 @@ const styles = StyleSheet.create({
   dateRow: { flexDirection: 'row', marginTop: 4 },
   dateInput: { backgroundColor: colors.surface, fontSize: 13, height: 44 },
   outline: { borderRadius: 8 },
-  searchBtn: { marginTop: 12, borderRadius: 8, backgroundColor: colors.primary },
+  searchBtn: { marginTop: 14, borderRadius: 12, backgroundColor: colors.primary },
   tableHeader: {
     flexDirection: 'row', backgroundColor: colors.primary,
     paddingVertical: 10, paddingHorizontal: 12,
   },
   headerCell: { color: '#FFF', fontSize: 11, fontWeight: '600', textAlign: 'center' },
-  listContent: { paddingHorizontal: 12 },
+  listContent: { padding: 16, paddingTop: 4, paddingBottom: 32 },
+  resultCount: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
   row: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowEven: { backgroundColor: colors.surface },
   cell: { fontSize: 12, color: colors.text, textAlign: 'center' },

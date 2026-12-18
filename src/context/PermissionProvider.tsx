@@ -31,6 +31,7 @@ interface PermissionContextType {
   menuItems: MenuItem[];
   fetchPermissions: () => Promise<void>;
   getOperationFlagsById: (menuId: number, submenuSeq: number) => OperationFlags;
+  getOperationFlagsByName: (submenuName: string) => OperationFlags;
   hasScreenAccess: (screenName: string) => boolean;
   resetPermissions: () => void;
 }
@@ -57,6 +58,8 @@ const iconMap: Record<string, string> = {
   Configuration: 'shield-account-outline',
   'Attendance Management': 'calendar-check-outline',
   'Document Management': 'file-document-outline',
+  Ticket: 'ticket-confirmation-outline',
+  'Leave Request': 'calendar-remove-outline',
 };
 
 // Map parent/submenu names (exactly as returned by the permissions API) to
@@ -214,6 +217,26 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [permissions],
   );
 
+  // Look a submenu up by name (as the server's checkPermission does), so the
+  // result doesn't depend on per-database sequence numbers.
+  const getOperationFlagsByName = useCallback(
+    (submenuName: string): OperationFlags => {
+      const norm = (v: string) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const target = norm(submenuName);
+      for (const menu of permissions) {
+        const submenu = menu.submenus?.find((s) => norm(s.submenu) === target);
+        if (submenu) {
+          return submenu.operations.reduce<OperationFlags>((acc, { operation }) => {
+            acc[`show${operation}`] = true;
+            return acc;
+          }, {});
+        }
+      }
+      return {};
+    },
+    [permissions],
+  );
+
   const hasScreenAccess = useCallback(
     (screenName: string): boolean => {
       return menuItems.some(
@@ -237,6 +260,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         menuItems,
         fetchPermissions,
         getOperationFlagsById,
+        getOperationFlagsByName,
         hasScreenAccess,
         resetPermissions,
       }}

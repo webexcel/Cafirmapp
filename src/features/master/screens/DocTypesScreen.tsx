@@ -5,8 +5,8 @@ import { usePermission } from '../../../context/PermissionProvider';
 
 const DocTypesScreen: React.FC = () => {
   const { list, addMutation, deleteMutation } = useDocTypes();
-  const { getOperationFlagsById } = usePermission();
-  const flags = getOperationFlagsById(17, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const flags = getOperationFlagsByName('Create Doc Type');
 
   return (
     <MasterCrudScreen

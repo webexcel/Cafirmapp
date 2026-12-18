@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
-import { Text, Button, Menu } from 'react-native-paper';
+import { Text, Button } from 'react-native-paper';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { useNavigation } from '@react-navigation/native';
@@ -9,6 +9,7 @@ import AppHeader from '../../../components/AppHeader';
 import EmptyState from '../../../components/EmptyState';
 import OverlayLoader from '../../../components/OverlayLoader';
 import { useOperations, useMenuConfig } from '../hooks/useConfig';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const OperationsScreen: React.FC = () => {
   const user = useSelector((s: RootState) => s.auth.user);
@@ -60,23 +61,12 @@ const OperationsScreen: React.FC = () => {
 
       <View style={styles.filterSection}>
         <Text style={styles.label}>Menu</Text>
-        <Menu
-          visible={menuVisible}
-          onDismiss={() => setMenuVisible(false)}
-          anchor={
-            <View style={styles.dropdownInput}>
-              <Text style={[styles.dropdownText, !selectedMenuName && { color: colors.disabled }]}
-                onPress={() => setMenuVisible(true)}>
-                {selectedMenuName || 'Select menu'}
-              </Text>
-            </View>
-          }
-        >
-          {(menuList.data || []).map((m: any) => (
-            <Menu.Item key={m.menu_id} title={m.menu_name}
-              onPress={() => { setSelectedMenu(String(m.menu_id)); setMenuVisible(false); }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select menu" value={selectedMenuName || ''} placeholder="Select menu" searchPlaceholder="Search menus..."
+          selectedKey={selectedMenu}
+          items={(menuList.data || []).map((m: any) => ({ key: String(m.menu_id), label: m.menu_name }))}
+          onSelect={(k) => setSelectedMenu(k)}
+        />
         <Button mode="contained" onPress={handleAssign} style={styles.assignBtn}
           contentStyle={{ height: 42 }} icon="cog-outline">
           Assign Operations

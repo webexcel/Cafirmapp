@@ -6,6 +6,7 @@ import {
   Platform,
   ScrollView,
   TextInput as RNTextInput,
+  StatusBar,
 } from 'react-native';
 import { Text, TextInput, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -67,14 +68,18 @@ const LoginScreen: React.FC = () => {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        {/* Light background: dark status-bar icons so the clock stays visible */}
+        <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
         <View style={styles.container}>
           {/* Logo / Brand */}
           <View style={styles.brandContainer}>
-            <View style={styles.logoCircle}>
-              <Icon name="briefcase-outline" size={36} color={colors.surface} />
+            <View style={styles.logoHalo}>
+              <View style={styles.logoCircle}>
+                <Icon name="briefcase-variant" size={34} color={colors.white} />
+              </View>
             </View>
             <Text style={styles.brandTitle}>CAfirm</Text>
-            <Text style={styles.brandSubtitle}>Sign in to your account</Text>
+            <Text style={styles.brandSubtitle}>Welcome back! Sign in to continue</Text>
           </View>
 
           {/* Form Card */}
@@ -188,19 +193,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
+  logoHalo: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
   logoCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
   },
   brandTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.primary,
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.text,
+    letterSpacing: 0.3,
   },
   brandSubtitle: {
     fontSize: 14,
@@ -210,13 +229,13 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 20,
     padding: 24,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    elevation: 4,
+    shadowColor: '#1E1B4B',
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowRadius: 18,
   },
   fieldGroup: {
     marginBottom: 18,
@@ -233,7 +252,7 @@ const styles = StyleSheet.create({
     height: 48,
   },
   inputOutline: {
-    borderRadius: 8,
+    borderRadius: 12,
   },
   errorText: {
     fontSize: 12,
@@ -243,7 +262,7 @@ const styles = StyleSheet.create({
   },
   signInBtn: {
     marginTop: 8,
-    borderRadius: 8,
+    borderRadius: 12,
     backgroundColor: colors.primary,
   },
   signInBtnContent: {

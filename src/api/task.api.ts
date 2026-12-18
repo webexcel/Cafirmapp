@@ -12,7 +12,7 @@ export const taskApi = {
     api.post(`${EP.TASK}/taskStatusUpdate`, data),
 
   delete: (data: { task_id: number }) =>
-    api.post(`${EP.TASK}/deleteTask`, data),
+    api.post(`${EP.TASK}/deleteTask`, { id: data.task_id }),
 
   getByPriority: () =>
     api.get(`${EP.TASK}/getTasksByPriority`),

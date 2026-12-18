@@ -19,7 +19,7 @@ const RolesScreen: React.FC = () => {
   const [description, setDescription] = useState('');
   const [search, setSearch] = useState('');
 
-  if (user?.role !== 1) {
+  if (user?.role !== 1 && user?.role !== 2) {
     return (
       <View style={styles.flex}>
         <AppHeader title="Roles" showBack />

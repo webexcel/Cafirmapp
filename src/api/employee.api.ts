@@ -9,9 +9,9 @@ export const employeeApi = {
     api.post(`${EP.EMPLOYEE}/addEmployee`, data),
 
   delete: (data: { employee_id: number }) =>
-    api.post(`${EP.EMPLOYEE}/deleteEmployee`, data),
+    api.post(`${EP.EMPLOYEE}/deleteEmployee`, { id: data.employee_id }),
 
-  getDetails: (data: { employee_id: number }) =>
+  getDetails: (data: { id: number }) =>
     api.post(`${EP.EMPLOYEE}/getEmployeeDetails`, data),
 
   edit: (data: any) =>

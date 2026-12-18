@@ -18,7 +18,7 @@ const RecentTimesheets: React.FC<RecentTimesheetsProps> = ({ data }) => {
   const renderItem = ({ item }: { item: TimesheetEntry }) => (
     <View style={styles.item}>
       <View style={styles.iconContainer}>
-        <Icon name="clock-outline" size={20} color={colors.success} />
+        <Icon name="clock-time-four" size={20} color={colors.success} />
       </View>
       <View style={styles.content}>
         <Text style={styles.taskName} numberOfLines={1}>{item.task_name}</Text>
@@ -32,7 +32,12 @@ const RecentTimesheets: React.FC<RecentTimesheetsProps> = ({ data }) => {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Recent Timesheet</Text>
+      <View style={styles.headRow}>
+        <View style={styles.headIcon}>
+          <Icon name="clock-check" size={16} color={colors.white} />
+        </View>
+        <Text style={styles.heading}>Recent Timesheet</Text>
+      </View>
       <FlatList
         data={data}
         keyExtractor={(_, i) => String(i)}
@@ -48,22 +53,23 @@ const RecentTimesheets: React.FC<RecentTimesheetsProps> = ({ data }) => {
 };
 
 const styles = StyleSheet.create({
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  headIcon: { width: 28, height: 28, borderRadius: 9, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
-    elevation: 1,
-    shadowColor: '#000',
+    elevation: 2,
+    shadowColor: '#1E1B4B',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
   },
   heading: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
     color: colors.text,
-    marginBottom: 12,
   },
   item: {
     flexDirection: 'row',
@@ -71,10 +77,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: colors.success + '15',
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.success + '1A',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,

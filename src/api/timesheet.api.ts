@@ -9,7 +9,7 @@ export const timesheetApi = {
     api.post(`${EP.TIMESHEET}/addTimesheet`, data),
 
   delete: (data: { timesheet_id: number }) =>
-    api.post(`${EP.TIMESHEET}/deleteTimesheet`, data),
+    api.post(`${EP.TIMESHEET}/deleteTimesheet`, { id: data.timesheet_id }),
 
   getLimited: () =>
     api.get(`${EP.TIMESHEET}/getTimesheetLimited`),

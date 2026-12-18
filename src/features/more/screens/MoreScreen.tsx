@@ -66,7 +66,11 @@ const MoreScreen: React.FC = () => {
       .map((section) => ({
         ...section,
         items: section.items.filter((item) => {
-          // Admin-only screens require role === 1
+          // Roles: super-admin (1) and Admin (2), matching the server.
+          // Menu config / Operations: super-admin only.
+          if (item.screen === SCREEN.ROLES) {
+            return user?.role === 1 || user?.role === 2;
+          }
           if (ADMIN_SCREENS.includes(item.screen)) {
             return user?.role === 1;
           }

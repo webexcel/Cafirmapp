@@ -16,7 +16,8 @@ import { formatDate } from '../../../utils/dateFormat';
 import { usePermission } from '../../../context/PermissionProvider';
 
 const statusFilters = ['All', 'Pending', 'In Progress', 'Completed'];
-const statusMap: Record<string, string> = { Pending: '0', 'In Progress': '1', Completed: '2' };
+// Values must match the keys getViewTasks accepts on the server
+const statusMap: Record<string, string> = { Pending: 'pending', 'In Progress': 'inprocess', Completed: 'completed' };
 
 const TaskListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -48,9 +49,9 @@ const TaskListScreen: React.FC = () => {
     }
   };
 
-  const getStatusKey = (status: number) => {
-    if (status === 0) return 'pending';
-    if (status === 1) return 'inprogress';
+  const getStatusKey = (status: number | string) => {
+    if (Number(status) === 0) return 'pending';
+    if (Number(status) === 1) return 'inprogress';
     return 'completed';
   };
 
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, paddingTop: 4 },
   card: {
     backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginBottom: 10,
-    elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    elevation: 1, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 3,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
-import { Text, Menu, Button } from 'react-native-paper';
+import { Text, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { employeeApi } from '../../../api/employee.api';
 import { timesheetApi } from '../../../api/timesheet.api';
 import { SCREEN } from '../../../constants/routes';
 import { formatDate, formatDateToYYYYMMDD } from '../../../utils/dateFormat';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 // "Timesheet" menu entry: pick an employee and a period, then see every
 // client / service / task they are allotted and the time they logged.
@@ -204,33 +205,22 @@ const TimesheetTabsScreen: React.FC = () => {
           <View style={styles.filterTop}>
             <View style={styles.flex1}>
               <Text style={styles.label}>Employee</Text>
-              <Menu
-                visible={menuVisible}
-                onDismiss={() => setMenuVisible(false)}
-                anchor={
-                  <TouchableOpacity
-                    style={styles.dropdown}
-                    disabled={!isAdmin}
-                    onPress={() => setMenuVisible(true)}
-                  >
+              <SearchablePicker
+                title="Select employee" value={empName || ''} placeholder="Select employee" searchPlaceholder="Search employees..."
+                selectedKey={empId != null ? String(empId) : undefined}
+                disabled={!isAdmin}
+                items={employees.map((e: any) => ({ key: String(e.employee_id), label: e.name }))}
+                onSelect={(k) => { setEmpId(Number(k)); setExpanded({}); }}
+                renderTrigger={(open) => (
+                  <TouchableOpacity style={styles.dropdown} disabled={!isAdmin} onPress={open}>
                     <Icon name="account-outline" size={18} color={colors.textSecondary} />
                     <Text style={[styles.dropdownText, !empName && { color: colors.disabled }]} numberOfLines={1}>
                       {empName || 'Select employee'}
                     </Text>
                     {isAdmin && <Icon name="menu-down" size={20} color={colors.textSecondary} />}
                   </TouchableOpacity>
-                }
-              >
-                <ScrollView style={{ maxHeight: 360 }}>
-                  {employees.map((e: any) => (
-                    <Menu.Item
-                      key={e.employee_id}
-                      title={e.name}
-                      onPress={() => { setEmpId(e.employee_id); setExpanded({}); setMenuVisible(false); }}
-                    />
-                  ))}
-                </ScrollView>
-              </Menu>
+                )}
+              />
             </View>
             <Button
               mode="outlined"

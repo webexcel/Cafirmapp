@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Text, TextInput, Button, Menu } from 'react-native-paper';
+import { Text, TextInput, Button } from 'react-native-paper';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -17,6 +17,7 @@ import { timesheetApi } from '../../../api/timesheet.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { formatDateToYYYYMMDD } from '../../../utils/dateFormat';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const schema = yup.object({
   employee: yup.string().required('Employee is required'),
@@ -111,52 +112,33 @@ const AddTimesheetScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         {/* Employee */}
         <Text style={styles.label}>Employee *</Text>
-        <Menu
-          visible={menuVisible === 'emp'}
-          onDismiss={() => setMenuVisible('')}
-          anchor={
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[styles.dropdownInput, errors.employee && { borderColor: colors.error }]}
-              onPress={() => setMenuVisible('emp')}>
-              <Text style={[styles.dropdownText, !selectedEmp && { color: colors.disabled }]}>
-                {selectedEmp?.name || 'Select employee'}
-              </Text>
-            </TouchableOpacity>
-          }
-        >
-          {employees.map((e: any) => (
-            <Menu.Item key={e.employee_id} title={e.name}
-              onPress={() => {
-                setValue('employee', String(e.employee_id), { shouldValidate: true });
-                setValue('task', '');
-                setMenuVisible('');
-              }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select employee" value={selectedEmp?.name || ''} placeholder="Select employee" searchPlaceholder="Search employees..."
+          selectedKey={watchEmployee}
+          error={!!errors.employee}
+          items={employees.map((e: any) => ({ key: String(e.employee_id), label: e.name }))}
+          onSelect={(k) => {
+            setValue('employee', k, { shouldValidate: true });
+            setValue('task', '');
+          }}
+        />
         {errors.employee && <Text style={styles.error}>{errors.employee.message}</Text>}
 
         {/* Task */}
         <Text style={styles.label}>Task *</Text>
-        <Menu
-          visible={menuVisible === 'task'}
-          onDismiss={() => setMenuVisible('')}
-          anchor={
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[styles.dropdownInput, errors.task && { borderColor: colors.error }]}
-              onPress={() => setMenuVisible('task')}>
-              <Text style={[styles.dropdownText, !selectedTask && { color: colors.disabled }]}>
-                {selectedTask ? `${selectedTask.task_name} - ${selectedTask.year_name || ''}` : 'Select task'}
-              </Text>
-            </TouchableOpacity>
-          }
-        >
-          {tasks.map((t: any) => (
-            <Menu.Item key={t.task_id} title={`${t.task_name} - ${t.year_name || ''}`}
-              onPress={() => { setValue('task', String(t.task_id), { shouldValidate: true }); setMenuVisible(''); }} />
-          ))}
-        </Menu>
+        <SearchablePicker
+          title="Select task"
+          value={selectedTask ? `${selectedTask.task_name} - ${selectedTask.year_name || ''}` : ''}
+          placeholder="Select task" searchPlaceholder="Search tasks..."
+          selectedKey={watch('task')}
+          error={!!errors.task}
+          items={tasks.map((t: any) => ({
+            key: String(t.task_id),
+            label: `${t.task_name} - ${t.year_name || ''}`,
+            searchText: [t.client_name, t.service_name].filter(Boolean).join(' '),
+          }))}
+          onSelect={(k) => setValue('task', k, { shouldValidate: true })}
+        />
         {errors.task && <Text style={styles.error}>{errors.task.message}</Text>}
 
         {/* Date */}

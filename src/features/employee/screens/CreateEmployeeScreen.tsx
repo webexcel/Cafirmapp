@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, TextInput, Button, Menu } from 'react-native-paper';
+import { Text, TextInput, Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -14,6 +14,7 @@ import { permissionsApi } from '../../../api/permissions.api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { usePermission } from '../../../context/PermissionProvider';
+import SearchablePicker from '../../../components/SearchablePicker';
 
 const schema = yup.object({
   name: yup.string().required('Name is required'),
@@ -112,29 +113,20 @@ const CreateEmployeeScreen: React.FC = () => {
 
         {/* Role Dropdown */}
         <Text style={styles.label}>Role *</Text>
-        <Menu
-          visible={roleMenuVisible}
-          onDismiss={() => setRoleMenuVisible(false)}
-          anchor={
+        <SearchablePicker
+          title="Select role" value={selectedRole?.permission_name || ''} placeholder="Select role" searchPlaceholder="Search roles..."
+          selectedKey={watch('role')}
+          items={roles.map((r: any) => ({ key: String(r.permission_id), label: r.permission_name }))}
+          onSelect={(k) => setValue('role', k, { shouldValidate: true })}
+          renderTrigger={(open) => (
             <TouchableInput
               value={selectedRole?.permission_name || ''}
               placeholder="Select role"
-              onPress={() => setRoleMenuVisible(true)}
+              onPress={open}
               error={!!errors.role}
             />
-          }
-        >
-          {roles.map((r: any) => (
-            <Menu.Item
-              key={r.permission_id}
-              title={r.permission_name}
-              onPress={() => {
-                setValue('role', String(r.permission_id), { shouldValidate: true });
-                setRoleMenuVisible(false);
-              }}
-            />
-          ))}
-        </Menu>
+          )}
+        />
         {errors.role && <Text style={styles.error}>{errors.role.message}</Text>}
 
         <Button mode="contained" onPress={handleSubmit(onSubmit)} style={styles.submitBtn}
