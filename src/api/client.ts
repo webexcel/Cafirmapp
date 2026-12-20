@@ -1,5 +1,10 @@
 import axios from 'axios';
+import Toast from 'react-native-toast-message';
 import { getToken, clearAuth } from '../utils/secureStorage';
+import { storage } from '../utils/storage';
+import { USER_KEY } from '../constants/config';
+import { store } from '../app/store';
+import { logout } from '../features/auth/slice';
 import { API_BASE_URL } from '../constants/config';
 
 const api = axios.create({
@@ -28,6 +33,15 @@ api.interceptors.response.use(
     // subsequent request into a 401, breaking the whole app over one denied call.
     if (error.response && error.response.status === 401) {
       await clearAuth();
+      // Expired/invalid session (tokens last 24 h): send the user back to the
+      // login screen instead of leaving them in the app with no permissions,
+      // an empty side menu and every request failing.
+      const isLoginCall = String(error.config?.url || '').includes('auth/login');
+      if (!isLoginCall && store.getState().auth.user) {
+        await storage.remove(USER_KEY);
+        store.dispatch(logout());
+        Toast.show({ type: 'info', text1: 'Session expired', text2: 'Please log in again.' });
+      }
     }
     return Promise.reject(error);
   },

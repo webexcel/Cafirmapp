@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { AppState } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../app/store';
 import { permissionsApi } from '../api/permissions.api';
@@ -150,21 +151,41 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const user = useSelector((state: RootState) => state.auth.user);
 
+  const loaded = useRef(false);
+
   const fetchPermissions = useCallback(async () => {
     if (!user?.employee_id) return;
     try {
       const res = await permissionsApi.getUserPermissions(user.employee_id);
-      setPermissions(res.data.data);
+      setPermissions(res.data.data || []);
+      loaded.current = true;
     } catch (err) {
       console.error('Failed to fetch permissions:', err);
     }
   }, [user?.employee_id]);
 
-  // Fetch permissions when user changes
+  // Fetch permissions when the user changes. If it fails (offline, slow
+  // network), retry a few times so the side menu doesn't stay empty.
   useEffect(() => {
-    if (user?.employee_id) {
-      fetchPermissions();
-    }
+    loaded.current = false;
+    if (!user?.employee_id) return;
+    let cancelled = false;
+    let attempt = 0;
+    const run = async () => {
+      await fetchPermissions();
+      if (!cancelled && !loaded.current && ++attempt < 4) setTimeout(run, attempt * 3000);
+    };
+    run();
+    return () => { cancelled = true; };
+  }, [user?.employee_id, fetchPermissions]);
+
+  // Coming back to the app: reload permissions if they never loaded, so
+  // changes made by an admin (or a failed first load) are picked up.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && user?.employee_id && !loaded.current) fetchPermissions();
+    });
+    return () => sub.remove();
   }, [user?.employee_id, fetchPermissions]);
 
   // Build menu items from permissions
