@@ -82,12 +82,16 @@ const CreateTaskScreen: React.FC = () => {
 
   useEffect(() => {
     if (watchService) {
-      employeeApi.getByPermission({ emp_id: user?.employee_id })
+      // Everyone can assign teammates (the server hides super-admins and
+      // validates the ids). Non-admins start with themselves selected.
+      employeeApi.getAll()
         .then((r) => {
           const list = r.data.data || [];
           setEmployees(list);
-          // Non-admins only get themselves back, so pre-select them
-          if (list.length === 1) setSelectedEmployees([list[0].employee_id]);
+          const isAdminUser = Number(user?.role) === 1 || Number(user?.role) === 2;
+          if (!isAdminUser && user?.employee_id && list.some((e: any) => e.employee_id === user.employee_id)) {
+            setSelectedEmployees((prev) => (prev.length ? prev : [user.employee_id as number]));
+          }
         })
         .catch(() => setEmployees([]));
     }
