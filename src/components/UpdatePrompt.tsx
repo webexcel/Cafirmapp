@@ -88,6 +88,9 @@ const UpdatePrompt: React.FC = () => {
               ? 'This version of the app is no longer supported. Please update to continue.'
               : info.message || 'A new version of the app is available.'}
           </Text>
+          <Text style={styles.safe}>
+            Your data is safe: you stay logged in, and your attendance, tasks and timesheets are kept.
+          </Text>
           <View style={styles.versions}>
             <Text style={styles.meta}>Installed: {DeviceInfo.getVersion()}</Text>
             <Text style={styles.meta}>Latest: {info.latest_version_name}</Text>
@@ -109,6 +112,7 @@ const UpdatePrompt: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  safe: { fontSize: 13, color: colors.success, marginTop: 10, lineHeight: 18 },
   dialog: { borderRadius: 12, backgroundColor: colors.surface },
   title: { fontWeight: '700', color: colors.primary },
   body: { fontSize: 15, lineHeight: 21, color: colors.text },

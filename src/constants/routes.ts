@@ -36,6 +36,8 @@ export const SCREEN = {
   // Attendance
   ACTIVITY_TRACKER: 'ActivityTracker',
   VIEW_ATTENDANCE: 'ViewAttendance',
+  MARK_LEAVE: 'MarkLeave',
+  SETTINGS: 'Settings',
 
   // Reports
   EMPLOYEE_REPORT: 'EmployeeReport',
@@ -46,6 +48,9 @@ export const SCREEN = {
   CLIENT_TYPES: 'ClientTypes',
   DOC_TYPES: 'DocTypes',
   FIN_YEAR: 'FinYear',
+
+  // Notifications
+  NOTIFICATIONS: 'Notifications',
 
   // Config
   ROLES: 'Roles',

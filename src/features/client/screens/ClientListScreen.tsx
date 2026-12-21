@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { Text, IconButton } from 'react-native-paper';
+import { Text, IconButton, FAB } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../../theme';
@@ -16,8 +16,14 @@ import { usePermission } from '../../../context/PermissionProvider';
 const ClientListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { list, deleteMutation } = useClients();
-  const { getOperationFlagsById } = usePermission();
-  const flags = getOperationFlagsById(5, 1);
+  const { getOperationFlagsByName } = usePermission();
+  // "Create Clients" or "View / Edit Profiles" (Client 360) — either grants the action
+  const createFlags = getOperationFlagsByName('Create Clients');
+  const viewFlags = getOperationFlagsByName('View / Edit Profiles');
+  const flags = {
+    showCREATE: !!(createFlags.showCREATE || viewFlags.showCREATE),
+    showDELETE: !!(createFlags.showDELETE || viewFlags.showDELETE),
+  };
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -84,13 +90,23 @@ const ClientListScreen: React.FC = () => {
         data={filtered}
         keyExtractor={(item) => String(item.client_id)}
         renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, flags.showCREATE && { paddingBottom: 96 }]}
         refreshing={list.isRefetching}
         onRefresh={() => list.refetch()}
         ListEmptyComponent={
           list.isLoading ? null : <EmptyState icon="domain" title="No clients found" />
         }
       />
+
+      {flags.showCREATE && (
+        <FAB
+          icon="plus"
+          label="Add Client"
+          color="#fff"
+          style={styles.fab}
+          onPress={() => navigation.navigate(SCREEN.CREATE_CLIENT)}
+        />
+      )}
 
       <ConfirmDialog
         visible={!!deleteId}

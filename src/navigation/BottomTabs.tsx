@@ -11,6 +11,11 @@ import DashboardScreen from '../features/dashboard/screens/DashboardScreen';
 import TaskListScreen from '../features/task/screens/TaskListScreen';
 import AddTimesheetScreen from '../features/timesheet/screens/AddTimesheetScreen';
 import ActivityTrackerScreen from '../features/attendance/screens/ActivityTrackerScreen';
+import { withLoginGate } from '../components/LoginGate';
+
+// Tasks and Timesheet need today's attendance login for non-admins
+const GatedTaskList = withLoginGate(TaskListScreen);
+const GatedAddTimesheet = withLoginGate(AddTimesheetScreen);
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -61,8 +66,8 @@ const BottomTabs: React.FC = () => {
     })}
   >
     <Tab.Screen name={SCREEN.DASHBOARD} component={DashboardScreen} />
-    <Tab.Screen name={SCREEN.TASKS} component={TaskListScreen} options={{ tabBarLabel: 'Tasks' }} />
-    <Tab.Screen name={SCREEN.TIMESHEET} component={AddTimesheetScreen} options={{ tabBarLabel: 'Timesheet' }} />
+    <Tab.Screen name={SCREEN.TASKS} component={GatedTaskList} options={{ tabBarLabel: 'Tasks' }} />
+    <Tab.Screen name={SCREEN.TIMESHEET} component={GatedAddTimesheet} options={{ tabBarLabel: 'Timesheet' }} />
     <Tab.Screen name={SCREEN.ATTENDANCE} component={ActivityTrackerScreen} options={{ tabBarLabel: 'Attendance' }} />
   </Tab.Navigator>
   );

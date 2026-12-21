@@ -27,8 +27,8 @@ const CreateEmployeeScreen: React.FC = () => {
   const navigation = useNavigation();
   const { addMutation } = useEmployees();
   const user = useSelector((s: RootState) => s.auth.user);
-  const { getOperationFlagsById } = usePermission();
-  const createFlags = getOperationFlagsById(3, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const createFlags = getOperationFlagsByName('Create Employee');
   const [roles, setRoles] = useState<any[]>([]);
   const [roleMenuVisible, setRoleMenuVisible] = useState(false);
 

@@ -11,6 +11,10 @@ export const taskApi = {
   updateStatus: (data: any) =>
     api.post(`${EP.TASK}/taskStatusUpdate`, data),
 
+  // Start / pause / resume work on a task (records the times, notifies admins)
+  timer: (data: { task_id: number; action: 'start' | 'pause' | 'resume' }) =>
+    api.post(`${EP.TASK}/timer`, data),
+
   delete: (data: { task_id: number }) =>
     api.post(`${EP.TASK}/deleteTask`, { id: data.task_id }),
 

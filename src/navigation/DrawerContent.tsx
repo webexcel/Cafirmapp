@@ -20,6 +20,7 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
   const { user, logout } = useAuth();
   const { menuItems: permissionMenuItems } = usePermission();
   const insets = useSafeAreaInsets();
+  const isAdmin = Number(user?.role) === 1 || Number(user?.role) === 2;
 
   // Flatten permission-based menu items into a flat list for the drawer
   const drawerItems: DrawerItem[] = React.useMemo(() => {
@@ -75,7 +76,8 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
 
       {/* Menu Items */}
       <ScrollView style={styles.menuList}>
-        {/* Employee 360 — consolidated per-employee view (admins see everyone) */}
+        {/* Employee 360 — consolidated per-employee view, admins only */}
+        {isAdmin && (
         <TouchableRipple
           onPress={() => handleNavigate(SCREEN.EMPLOYEE_360_LIST)}
           style={styles.menuItem}
@@ -87,6 +89,21 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
             <Text style={styles.menuLabel}>Employee 360</Text>
           </View>
         </TouchableRipple>
+        )}
+        {/* Mark Leave — admins only */}
+        {isAdmin && (
+        <TouchableRipple
+          onPress={() => handleNavigate(SCREEN.MARK_LEAVE)}
+          style={styles.menuItem}
+        >
+          <View style={styles.menuItemInner}>
+            <View style={[styles.iconTile, { backgroundColor: colors.error + '1A' }]}>
+              <Icon name="calendar-remove-outline" size={20} color={colors.error} />
+            </View>
+            <Text style={styles.menuLabel}>Mark Leave</Text>
+          </View>
+        </TouchableRipple>
+        )}
 
         {drawerItems.map((item, index) => (
           <TouchableRipple
@@ -102,6 +119,20 @@ const DrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation }) =>
             </View>
           </TouchableRipple>
         ))}
+        {/* Settings — admins only */}
+        {isAdmin && (
+        <TouchableRipple
+          onPress={() => handleNavigate(SCREEN.SETTINGS)}
+          style={styles.menuItem}
+        >
+          <View style={styles.menuItemInner}>
+            <View style={[styles.iconTile, { backgroundColor: colors.primary + '1A' }]}>
+              <Icon name="cog-outline" size={20} color={colors.primary} />
+            </View>
+            <Text style={styles.menuLabel}>Settings</Text>
+          </View>
+        </TouchableRipple>
+        )}
       </ScrollView>
 
       <Divider />

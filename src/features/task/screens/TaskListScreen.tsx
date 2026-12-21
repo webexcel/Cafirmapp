@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { Text, FAB, IconButton, Chip } from 'react-native-paper';
+import { Text, FAB, IconButton, Chip, Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../../theme';
@@ -12,7 +12,10 @@ import EmptyState from '../../../components/EmptyState';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import OverlayLoader from '../../../components/OverlayLoader';
 import { useTasks } from '../hooks/useTasks';
+import { TaskTimer, clockTime, hhmmss, liveSeconds, shortDuration, useTicker } from '../components/taskTimer';
 import { formatDate } from '../../../utils/dateFormat';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../app/store';
 import { usePermission } from '../../../context/PermissionProvider';
 
 const statusFilters = ['All', 'Pending', 'In Progress', 'Completed'];
@@ -21,15 +24,32 @@ const statusMap: Record<string, string> = { Pending: 'pending', 'In Progress': '
 
 const TaskListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { getOperationFlagsById } = usePermission();
-  const viewFlags = getOperationFlagsById(10, 2);
-  const createFlags = getOperationFlagsById(10, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const viewFlags = getOperationFlagsByName('View Task');
+  const createFlags = getOperationFlagsByName('Create Task');
   const [activeFilter, setActiveFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const filters = activeFilter !== 'All' ? { status: statusMap[activeFilter] } : {};
-  const { list, deleteMutation } = useTasks(filters);
+  const { list, deleteMutation, statusMutation, timerMutation } = useTasks(filters);
+  const anyRunning = (list.data || []).some((t: any) => t.timer?.state === 'running');
+  const now = useTicker(anyRunning);
+  const user = useSelector((s: RootState) => s.auth.user);
+  const isAdminUser = Number(user?.role) === 1 || Number(user?.role) === 2;
+  const [movingId, setMovingId] = useState<number | null>(null);
+
+  // Assignees (and admins) can move a task forward without opening it
+  const canMove = (item: any) =>
+    isAdminUser || (item.assignTo || []).some((a: any) => Number(a.emp_id) === Number(user?.employee_id));
+  const complete = (item: any) => {
+    setMovingId(item.task_id);
+    statusMutation.mutate({ id: item.task_id, status: '2' }, { onSettled: () => setMovingId(null) });
+  };
+  const timer = (item: any, action: 'start' | 'pause' | 'resume') => {
+    setMovingId(item.task_id);
+    timerMutation.mutate({ task_id: item.task_id, action }, { onSettled: () => setMovingId(null) });
+  };
 
   const filtered = useMemo(() => {
     if (!list.data) return [];
@@ -87,11 +107,45 @@ const TaskListScreen: React.FC = () => {
         </View>
       )}
 
+      {(() => {
+        const tm: TaskTimer | undefined = item.timer;
+        if (!tm || tm.state === 'not_started') return null;
+        const secs = liveSeconds(tm, list.dataUpdatedAt, now);
+        const running = tm.state === 'running';
+        return (
+          <View style={[styles.timerRow, running && styles.timerRowLive]}>
+            <Icon name={running ? 'record-circle' : tm.state === 'done' ? 'flag-checkered' : 'pause-circle'} size={14}
+              color={running ? colors.success : colors.textSecondary} />
+            <Text style={[styles.timerText, running && { color: colors.success }]}>
+              {running ? `Working · ${hhmmss(secs)}` : tm.state === 'done' ? `Done · ${shortDuration(tm.team_seconds)}` : `Paused · ${shortDuration(secs)}`}
+            </Text>
+            {!!tm.started_at && <Text style={styles.timerSub} numberOfLines={1}>Started {clockTime(tm.started_at)}</Text>}
+          </View>
+        );
+      })()}
+
       <View style={styles.cardFooter}>
         {item.priority && (
           <StatusBadge status={item.priority.toLowerCase()} label={item.priority} />
         )}
         <View style={{ flex: 1 }} />
+        {canMove(item) && Number(item.status) !== 2 && (() => {
+          const st = item.timer?.state;
+          const busy = movingId === item.task_id;
+          const action = st === 'running' ? 'pause' : st === 'paused' ? 'resume' : 'start';
+          return (
+            <>
+              <Button compact mode="outlined" icon={action === 'pause' ? 'pause' : 'play'} style={styles.actionBtn}
+                labelStyle={styles.actionLabel} disabled={busy} onPress={() => timer(item, action)}>
+                {action === 'pause' ? 'Pause' : action === 'resume' ? 'Resume' : 'Start'}
+              </Button>
+              <Button compact mode="contained" icon="check" buttonColor={colors.success} style={styles.actionBtn}
+                labelStyle={styles.actionLabel} loading={busy} disabled={busy} onPress={() => complete(item)}>
+                Complete
+              </Button>
+            </>
+          );
+        })()}
         {viewFlags.showDELETE && (
           <IconButton
             icon="delete-outline"
@@ -162,6 +216,12 @@ const TaskListScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  timerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, backgroundColor: colors.background },
+  timerRowLive: { backgroundColor: colors.success + '14' },
+  timerText: { fontSize: 12, fontWeight: '700', color: colors.textSecondary, fontVariant: ['tabular-nums'] },
+  timerSub: { fontSize: 11, color: colors.textSecondary, flex: 1, textAlign: 'right' },
+  actionBtn: { marginLeft: 6, borderRadius: 8 },
+  actionLabel: { fontSize: 12, marginHorizontal: 8, marginVertical: 4 },
   flex: { flex: 1, backgroundColor: colors.background },
   searchContainer: { padding: 16, paddingBottom: 0 },
   filters: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 10, gap: 8 },

@@ -44,13 +44,26 @@ export const useTasks = (filters?: any) => {
 
   const statusMutation = useMutation({
     mutationFn: (data: any) => taskApi.updateStatus(data),
-    onSuccess: () => {
+    onSuccess: (_res: any, vars: any) => {
       qc.invalidateQueries({ queryKey: ['tasks'] });
       qc.invalidateQueries({ queryKey: ['dashboard'] });
-      Toast.show({ type: 'success', text1: 'Status updated' });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+      Toast.show({ type: 'success', text1: vars?.status === '2' ? 'Task completed 🎉' : 'Task updated' });
     },
-    onError: () => Toast.show({ type: 'error', text1: 'Update failed' }),
+    onError: (err: any) =>
+      Toast.show({ type: 'error', text1: err?.response?.data?.message || 'Update failed' }),
   });
 
-  return { list, deleteMutation, addMutation, editMutation, statusMutation };
+  const timerMutation = useMutation({
+    mutationFn: (data: { task_id: number; action: 'start' | 'pause' | 'resume' }) => taskApi.timer(data),
+    onSuccess: (res: any) => {
+      qc.invalidateQueries({ queryKey: ['tasks'] });
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      Toast.show({ type: 'success', text1: res?.data?.message || 'Updated' });
+    },
+    onError: (err: any) =>
+      Toast.show({ type: 'error', text1: err?.response?.data?.message || 'Update failed' }),
+  });
+
+  return { list, deleteMutation, addMutation, editMutation, statusMutation, timerMutation };
 };

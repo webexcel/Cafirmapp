@@ -33,8 +33,8 @@ const CreateTaskScreen: React.FC = () => {
   const navigation = useNavigation();
   const { addMutation } = useTasks();
   const user = useSelector((s: RootState) => s.auth.user);
-  const { getOperationFlagsById } = usePermission();
-  const createFlags = getOperationFlagsById(10, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const createFlags = getOperationFlagsByName('Create Task');
 
   const [clients, setClients] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);

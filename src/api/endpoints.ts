@@ -17,4 +17,6 @@ export const EP = {
   DOCUMENTTYPE: 'documenttype',
   YEAR: 'year',
   CLIENT_TYPE: 'clienttype',
+  NOTIFICATION: 'notification',
+  SETTINGS: 'settings',
 } as const;

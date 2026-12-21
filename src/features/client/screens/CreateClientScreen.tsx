@@ -30,8 +30,10 @@ const schema = yup.object({
 const CreateClientScreen: React.FC = () => {
   const navigation = useNavigation();
   const { addMutation, clientTypes } = useClients();
-  const { getOperationFlagsById } = usePermission();
-  const createFlags = getOperationFlagsById(5, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const createFlags = {
+    showCREATE: !!(getOperationFlagsByName('Create Clients').showCREATE || getOperationFlagsByName('View / Edit Profiles').showCREATE),
+  };
   const [typeMenuVisible, setTypeMenuVisible] = useState(false);
 
   const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm({

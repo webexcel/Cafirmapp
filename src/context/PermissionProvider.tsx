@@ -78,7 +78,8 @@ const screenMap: Record<string, string> = {
   'Create  User Account': 'EmployeeList', // API sends two spaces; no dedicated screen
 
   // Client Management
-  'Create Clients': 'CreateClient',
+  // Both lead to the Clients list (Client 360), which has the Add button
+  'Create Clients': 'ClientList',
   'View / Edit Profiles': 'ClientList',
 
   // Task
@@ -119,7 +120,6 @@ const HIDDEN_MENU_TITLES = new Set([
   'Create Employee',
   'View / Edit Profile',
   'Create  User Account',
-  'Create Clients',
   'Create Service',
   'Roles',
   'Create Doc Type',
@@ -134,6 +134,10 @@ const HIDDEN_MENU_TITLES = new Set([
   // Tasks are reachable from the bottom "Tasks" tab, so hide them from the drawer.
   'Create Task',
   'View Task',
+  // Web-only features with no mobile screen (they used to just reopen the Dashboard)
+  'Document Management',
+  'Ticket',
+  'Leave Request',
 ]);
 
 // Display-label overrides for specific menu items. Only the drawer label
@@ -143,6 +147,7 @@ const HIDDEN_MENU_TITLES = new Set([
 // simply "Timesheet".
 const MENU_TITLE_OVERRIDES: Record<string, string> = {
   'View / Edit Profiles': 'Client 360',
+  'Create Clients': 'Client 360',
   'View TimeSheet': 'Timesheet',
 };
 
@@ -193,7 +198,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (!permissions.length) return;
 
     const items: MenuItem[] = permissions
-      .map((parent) => {
+      .map((parent): MenuItem | null => {
         const icon = iconMap[parent.parent_menu] || 'circle-outline';
 
         if (parent.submenus && parent.submenus.length > 0) {
@@ -202,19 +207,25 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             icon,
             children: parent.submenus
               .filter((sub) => !HIDDEN_MENU_TITLES.has(sub.submenu))
+              // Skip submenus with no mobile screen instead of sending them to the Dashboard
+              .filter((sub) => !!screenMap[sub.submenu])
               .map((sub) => ({
                 title: MENU_TITLE_OVERRIDES[sub.submenu] || sub.submenu,
-                screen: screenMap[sub.submenu] || 'Dashboard',
-              })),
+                screen: screenMap[sub.submenu],
+              }))
+              // One entry per screen (e.g. Create Clients + View / Edit Profiles -> Client 360)
+              .filter((c, i, arr) => arr.findIndex((x) => x.screen === c.screen) === i),
           };
         }
 
+        if (!screenMap[parent.parent_menu]) return null; // no mobile screen
         return {
           title: parent.parent_menu,
           icon,
-          screen: screenMap[parent.parent_menu] || 'Dashboard',
+          screen: screenMap[parent.parent_menu],
         };
       })
+      .filter((item): item is MenuItem => item !== null)
       // Drop hidden top-level items and parent sections whose children were all hidden
       .filter((item) => {
         if (HIDDEN_MENU_TITLES.has(item.title)) return false;

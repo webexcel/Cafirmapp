@@ -16,9 +16,9 @@ import { usePermission } from '../../../context/PermissionProvider';
 const EmployeeListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { list, deleteMutation } = useEmployees();
-  const { getOperationFlagsById } = usePermission();
-  const viewFlags = getOperationFlagsById(3, 2);
-  const createFlags = getOperationFlagsById(3, 1);
+  const { getOperationFlagsByName } = usePermission();
+  const viewFlags = getOperationFlagsByName('View / Edit Profile');
+  const createFlags = getOperationFlagsByName('Create Employee');
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 

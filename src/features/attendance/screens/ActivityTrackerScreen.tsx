@@ -10,6 +10,7 @@ import AppHeader from '../../../components/AppHeader';
 import EmptyState from '../../../components/EmptyState';
 import SearchablePicker from '../../../components/SearchablePicker';
 import AttendanceCard, { formatDuration } from '../components/AttendanceCard';
+import LeaveSummary from '../../leave/components/LeaveSummary';
 import { useAttendance } from '../hooks/useAttendance';
 import { attendanceApi } from '../../../api/attendance.api';
 import { employeeApi } from '../../../api/employee.api';
@@ -206,6 +207,15 @@ const ActivityTrackerScreen: React.FC = () => {
           ))}
         </View>
       </View>
+
+      {/* Present / leave for one person: yourself, or the employee an admin picked */}
+      {(!isPrivileged || singleEmployee) && (
+        <LeaveSummary
+          empId={Number(isPrivileged ? selectedEmp : user?.employee_id)}
+          start={range === 'today' ? today : startDate}
+          end={today}
+        />
+      )}
     </View>
   );
 

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import DeviceInfo from 'react-native-device-info';
 import Toast from 'react-native-toast-message';
 import { getToken, clearAuth } from '../utils/secureStorage';
 import { storage } from '../utils/storage';
@@ -9,7 +10,12 @@ import { API_BASE_URL } from '../constants/config';
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api/`,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    // Lets the server tell out-of-date apps to update (builds before 14 don't send it)
+    'X-App-Version-Code': String(DeviceInfo.getBuildNumber()),
+    'X-App-Version-Name': DeviceInfo.getVersion(),
+  },
   timeout: 15000,
 });
 
