@@ -3,10 +3,11 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { notificationApi, AppNotification } from '../../../api/notification.api';
 
-// Only admins (super-admin 1, Admin 2) receive notifications for now.
+// Everyone has an inbox: admins see all task activity; others see tasks
+// assigned to them and activity on tasks they share (the server decides).
 export const useCanSeeNotifications = () => {
   const user = useSelector((s: RootState) => s.auth.user);
-  return Number(user?.role) === 1 || Number(user?.role) === 2;
+  return !!user?.employee_id;
 };
 
 // Unread count for the bell badge: refreshed every 30 s and when the app

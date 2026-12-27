@@ -27,6 +27,7 @@ const dayLabel = (d: Date) => {
 const timeLabel = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 const EVENT_STYLE: Record<string, { icon: string; color: string }> = {
+  task_assigned: { icon: 'clipboard-arrow-down', color: colors.primary },
   task_started: { icon: 'play-circle', color: colors.accent },
   task_resumed: { icon: 'play-circle-outline', color: colors.accent },
   task_paused: { icon: 'pause-circle', color: colors.warning },
@@ -150,7 +151,7 @@ const NotificationsScreen: React.FC = () => {
       {list.isLoading ? (
         <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
       ) : rows.length === 0 ? (
-        <EmptyState icon="bell-check-outline" title="You're all caught up" subtitle="When a team member starts, pauses or completes a task, you'll see it here." />
+        <EmptyState icon="bell-check-outline" title="You're all caught up" subtitle="New tasks assigned to you, and updates on tasks you work on, show up here." />
       ) : (
         <FlatList
           inverted

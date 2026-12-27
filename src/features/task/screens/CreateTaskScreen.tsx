@@ -25,7 +25,12 @@ const schema = yup.object({
   service: yup.string().required('Service is required'),
   priority: yup.string().required('Priority is required'),
   year: yup.string().required('Financial year is required'),
+  otherService: yup.string().max(255, 'Keep it under 255 characters'),
 });
+
+// The master "Others" service: the user types the real service name for it
+const isOthersService = (s: any) =>
+  !!s && (/^others?$/i.test(String(s.service_name || '').trim()) || /^oth$/i.test(String(s.service_short_name || '').trim()));
 
 const priorities = ['Low', 'Medium', 'Critical'];
 
@@ -43,9 +48,9 @@ const CreateTaskScreen: React.FC = () => {
   const [assignError, setAssignError] = useState('');
   const [selectedEmployees, setSelectedEmployees] = useState<number[]>([]);
 
-  const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+  const { control, handleSubmit, setValue, setError, clearErrors, watch, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: { taskName: '', client: '', service: '', priority: '', year: '' },
+    defaultValues: { taskName: '', client: '', service: '', priority: '', year: '', otherService: '' },
   });
 
   const watchClient = watch('client');
@@ -72,13 +77,21 @@ const CreateTaskScreen: React.FC = () => {
 
   useEffect(() => {
     if (watchClient) {
-      taskApi.getServicesForTask({ client_id: watchClient })
-        .then((r) => setServices(r.data.data || []))
+      // include_others: keep "Others" available, since each one has its own typed name
+      taskApi.getServicesForTask({ client_id: watchClient, include_others: true })
+        // "Others" goes last in the list
+        .then((r) => setServices([...(r.data.data || [])].sort((a: any, b: any) => Number(isOthersService(a)) - Number(isOthersService(b)))))
         .catch(() => setServices([]));
       setValue('service', '');
       setSelectedEmployees([]);
     }
   }, [watchClient]);
+
+  // A new service clears the typed name
+  useEffect(() => {
+    setValue('otherService', '');
+    clearErrors('otherService');
+  }, [watchService]);
 
   useEffect(() => {
     if (watchService) {
@@ -99,6 +112,7 @@ const CreateTaskScreen: React.FC = () => {
 
   const selectedClient = clients.find((c) => String(c.client_id) === watchClient);
   const selectedService = services.find((s) => String(s.service_id || s.id) === watchService);
+  const isOthers = isOthersService(selectedService);
   const selectedPriority = watch('priority');
   const selectedYear = years.find((y) => String(y.id) === watch('year'));
 
@@ -125,6 +139,11 @@ const CreateTaskScreen: React.FC = () => {
   }
 
   const onSubmit = (data: any) => {
+    const otherServiceName = String(data.otherService || '').trim();
+    if (isOthers && !otherServiceName) {
+      setError('otherService', { message: 'Enter the service name' });
+      return;
+    }
     if (selectedEmployees.length === 0) {
       setAssignError('Select at least one employee');
       return;
@@ -135,6 +154,7 @@ const CreateTaskScreen: React.FC = () => {
         name: data.taskName,
         client: data.client,
         service: data.service,
+        ...(isOthers ? { other_service_name: otherServiceName } : {}),
         assignTo: selectedEmployees,
         assignDate: today,
         dueDate: today,
@@ -190,6 +210,24 @@ const CreateTaskScreen: React.FC = () => {
           onSelect={(v) => setValue('client', v, { shouldValidate: true })} error={errors.client?.message} />
 
         {renderDropdown({ label: 'Service', menuKey: 'service', value: selectedService?.service_name || '', placeholder: 'Select service', items: services.map((s) => ({ key: String(s.service_id || s.id), label: s.service_name })), onSelect: (v) => setValue('service', v, { shouldValidate: true }), error: errors.service?.message })}
+
+        {isOthers && (
+          <View>
+            <Text style={styles.label}>Service Name *</Text>
+            <Controller
+              control={control}
+              name="otherService"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput mode="outlined" placeholder="Type the service name" value={value}
+                  onChangeText={(t) => { onChange(t); if (t.trim()) clearErrors('otherService'); }} onBlur={onBlur}
+                  maxLength={255} autoFocus
+                  outlineColor={errors.otherService ? colors.error : colors.border}
+                  activeOutlineColor={colors.primary} style={styles.input} outlineStyle={styles.outline} />
+              )}
+            />
+            {errors.otherService && <Text style={styles.error}>{errors.otherService.message}</Text>}
+          </View>
+        )}
 
         {renderDropdown({ label: 'Priority', menuKey: 'priority', value: selectedPriority, placeholder: 'Select priority', items: priorities.map((p) => ({ key: p, label: p })), onSelect: (v) => setValue('priority', v, { shouldValidate: true }), error: errors.priority?.message })}
 

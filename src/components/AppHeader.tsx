@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { SCREEN } from '../constants/routes';
 import { useCanSeeNotifications, useUnreadCount } from '../features/notifications/hooks/useNotifications';
 
-// Bell with an unread badge; only admins receive notifications for now.
+// Bell with an unread badge (everyone; each person sees their own inbox).
 const NotificationBell: React.FC = () => {
   const navigation = useNavigation<any>();
   const { data: count = 0 } = useUnreadCount();
