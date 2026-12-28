@@ -84,9 +84,11 @@ const UpdatePrompt: React.FC = () => {
         <Dialog.Title style={styles.title}>{forced ? 'Update required' : 'Update available'}</Dialog.Title>
         <Dialog.Content>
           <Text style={styles.body}>
-            {forced
-              ? 'This version of the app is no longer supported. Please update to continue.'
-              : info.message || 'A new version of the app is available.'}
+            {/* The server's message (set per release in configs/app-version.json) */}
+            {info.message
+              || (forced
+                ? 'This version of the app is no longer supported. Please update to continue.'
+                : 'A new version of the app is available.')}
           </Text>
           <Text style={styles.safe}>
             Your data is safe: you stay logged in, and your attendance, tasks and timesheets are kept.
