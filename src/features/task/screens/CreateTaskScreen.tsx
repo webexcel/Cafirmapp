@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, TextInput, Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
@@ -48,7 +48,7 @@ const CreateTaskScreen: React.FC = () => {
   const [assignError, setAssignError] = useState('');
   const [selectedEmployees, setSelectedEmployees] = useState<number[]>([]);
 
-  const { control, handleSubmit, setValue, setError, clearErrors, watch, formState: { errors } } = useForm({
+  const { control, handleSubmit, setValue, getValues, setError, clearErrors, watch, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
     defaultValues: { taskName: '', client: '', service: '', priority: '', year: '', otherService: '' },
   });
@@ -113,6 +113,24 @@ const CreateTaskScreen: React.FC = () => {
   const selectedClient = clients.find((c) => String(c.client_id) === watchClient);
   const selectedService = services.find((s) => String(s.service_id || s.id) === watchService);
   const isOthers = isOthersService(selectedService);
+  const watchOtherService = watch('otherService');
+
+  // Task name = "<client>-<service short name>", as the web app names tasks
+  // (for "Others", the typed service name). It follows the client and service
+  // until the user edits it.
+  const lastAutoName = useRef('');
+  useEffect(() => {
+    const clientName = String(selectedClient?.display_name || selectedClient?.client_name || '').trim();
+    const serviceName = isOthers
+      ? String(watchOtherService || '').trim()
+      : String(selectedService?.service_short_name || selectedService?.service_name || '').trim();
+    const suggested = clientName && serviceName ? `${clientName}-${serviceName}` : clientName;
+    const current = String(getValues('taskName') || '');
+    if (current === '' || current === lastAutoName.current) {
+      setValue('taskName', suggested, { shouldValidate: !!suggested && !!errors.taskName });
+    }
+    lastAutoName.current = suggested;
+  }, [selectedClient, selectedService, isOthers, watchOtherService]);
   const selectedPriority = watch('priority');
   const selectedYear = years.find((y) => String(y.id) === watch('year'));
 
@@ -187,19 +205,6 @@ const CreateTaskScreen: React.FC = () => {
       <OverlayLoader visible={addMutation.isPending} />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Task Name *</Text>
-        <Controller
-          control={control}
-          name="taskName"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput mode="outlined" placeholder="Enter task name" value={value}
-              onChangeText={onChange} onBlur={onBlur}
-              outlineColor={errors.taskName ? colors.error : colors.border}
-              activeOutlineColor={colors.primary} style={styles.input} outlineStyle={styles.outline} />
-          )}
-        />
-        {errors.taskName && <Text style={styles.error}>{errors.taskName.message}</Text>}
-
         <SearchablePicker label="Client" value={selectedClient?.display_name || selectedClient?.client_name || ''}
           placeholder="Select client" searchPlaceholder="Search clients..."
           items={clients.map((c) => ({
@@ -228,6 +233,21 @@ const CreateTaskScreen: React.FC = () => {
             {errors.otherService && <Text style={styles.error}>{errors.otherService.message}</Text>}
           </View>
         )}
+
+        <Text style={styles.label}>Task Name *</Text>
+        <Controller
+          control={control}
+          name="taskName"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <TextInput mode="outlined" placeholder="Filled in from the client and service" value={value}
+              onChangeText={onChange} onBlur={onBlur}
+              outlineColor={errors.taskName ? colors.error : colors.border}
+              activeOutlineColor={colors.primary} style={styles.input} outlineStyle={styles.outline} />
+          )}
+        />
+        {errors.taskName
+          ? <Text style={styles.error}>{errors.taskName.message}</Text>
+          : <Text style={styles.hint}>Filled in from the client and service; you can change it.</Text>}
 
         {renderDropdown({ label: 'Priority', menuKey: 'priority', value: selectedPriority, placeholder: 'Select priority', items: priorities.map((p) => ({ key: p, label: p })), onSelect: (v) => setValue('priority', v, { shouldValidate: true }), error: errors.priority?.message })}
 
@@ -272,6 +292,7 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.surface, fontSize: 14, height: 48 },
   outline: { borderRadius: 8 },
   error: { fontSize: 12, color: colors.error, marginTop: 4 },
+  hint: { fontSize: 12, color: colors.textSecondary, marginTop: 4 },
   dropdownInput: {
     borderWidth: 1, borderColor: colors.border, borderRadius: 8,
     backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 14,
